@@ -3,10 +3,10 @@ import { Button } from '@devin/ds-kit';
 import { ArrowUpRight, ArrowDown, ArrowRight, Github, Search, X, Pause, Play, Plus, Minus, RotateCcw, Box, MoveUpRight, LockKeyhole, Code2 } from 'lucide-react';
 import { projects, categories, filterProjects, repoUrl, type Category, type Filter, type Project } from './projects';
 import ProjectArt from './ProjectArt';
+import { shouldDismissBackdrop } from './dialogDismissal';
 import { adjustZoom, categoryColors, MAX_ZOOM, MIN_ZOOM } from './sceneControls';
 
 const Universe=lazy(()=>import('./Universe'));
-const legendPositions = ['one','two','three','four'];
 const sceneCategories = (Object.keys(categoryColors) as Category[]).map(category => ({
   category, count: projects.filter(project => project.category === category).length,
 }));
@@ -19,14 +19,15 @@ class SceneBoundary extends Component<{children:ReactNode;onUnavailable:()=>void
 
 function ProjectDialog({project,onClose}:{project:Project;onClose:()=>void}) {
   const dialog=useRef<HTMLDialogElement>(null);
+  const openedAt=useRef(Infinity);
   useEffect(()=>{
     const element=dialog.current!;
     const previous=document.activeElement as HTMLElement|null;
     const scroll=document.body.style.overflow;
-    element.showModal();document.body.style.overflow='hidden';
+    element.showModal();openedAt.current=performance.now();document.body.style.overflow='hidden';
     return()=>{document.body.style.overflow=scroll;element.close();previous?.focus({preventScroll:true});};
   },[]);
-  return <dialog ref={dialog} className="project-dialog" aria-labelledby="dialog-title" onCancel={onClose} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+  return <dialog ref={dialog} className="project-dialog" aria-labelledby="dialog-title" onCancel={onClose} onClick={e=>{if(shouldDismissBackdrop(e.target===e.currentTarget,performance.now()-openedAt.current))onClose();}}>
     <div className="dialog-content"><button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}><X size={21}/></button>
       <div className={`dialog-art palette-${project.art}`}><ProjectArt type={project.art}/><span>Project illustration</span></div>
       <div className="dialog-body"><p className="eyebrow">{project.category}</p><h2 id="dialog-title">{project.title}</h2><p className="dialog-description">{project.detail}</p>
@@ -62,17 +63,15 @@ export default function App(){
     <main>
       <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="tiny-cross">✳</span> A collection of curiosity</p><h1 id="hero-title">Small ideas.<br/>Real-world<br/><span>possibilities.</span></h1><p className="hero-description">I’m Krisna. I build useful things, playful experiments,<br className="desktop-break"/> and everything in between. Welcome to my little universe.</p><a className="action-link primary hero-cta" href="#projects">Explore my work <ArrowDown size={18}/></a><div className="hero-footnote"><span className="status-dot"/> Always building. Always exploring.</div></div>
-        <div className="universe-panel" aria-label="Interactive project universe"><div className="universe-top"><span><span className="status-dot"/> The project universe</span><div className="view-switch" aria-label="Universe view"><button className={mode==='3d'?'active':''} aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}><Box size={13}/> 3D</button><button className={mode==='list'?'active':''} aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Index</button></div></div>
+        <div className="universe-showcase">
+          <div className="universe-panel" aria-label="Interactive project universe"><div className="universe-top"><span><span className="status-dot"/> The project universe</span><div className="view-switch" aria-label="Universe view"><button className={mode==='3d'?'active':''} aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}><Box size={13}/> 3D</button><button className={mode==='list'?'active':''} aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Index</button></div></div>
           <div hidden={mode!=='3d'}>
             <SceneBoundary onUnavailable={()=>setSceneReady(false)}>
               <Suspense fallback={<div className="scene-fallback"><div className="fallback-globe">K.</div><p>Assembling the universe…</p></div>}>
                 <Universe active={mode==='3d'} playing={playing&&!selected} zoom={zoom} reset={reset} onZoom={changeZoom} onSelect={setSelected} onAvailability={setSceneReady}/>
               </Suspense>
             </SceneBoundary>
-            {sceneReady&&<>
-              {sceneCategories.map(({category,count},i)=><div key={category} className={`scene-label scene-label-${legendPositions[i]}`}><span className="label-dot" style={{background:`var(${categoryColors[category]})`}}/> {category} <span>{String(count).padStart(2,'0')}</span></div>)}
-              <span className="coordinate">KA—014 / EXPLORATIONS</span>
-            </>}
+            {sceneReady&&<span className="coordinate">KA—014 / EXPLORATIONS</span>}
             <div className="universe-bottom"><span>{sceneReady?'Drag to orbit · Select a cube':'Use Index to explore all projects'}</span>
               <div className="scene-controls">
                 <button className="icon-button" disabled={!sceneReady} aria-label={playing?'Pause rotation':'Resume rotation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><span className="control-divider"/>
@@ -83,6 +82,10 @@ export default function App(){
             </div>
           </div>
           {mode==='list'&&<div className="universe-index"><p>14 ideas. Pick a starting point.</p>{projects.map((p,i)=><button key={p.id} onClick={()=>setSelected(p)}><span>{String(i+1).padStart(2,'0')}</span>{p.title}<ArrowUpRight size={14}/></button>)}</div>}
+          </div>
+          {mode==='3d'&&sceneReady&&<ul className="scene-legend" role="list" aria-label="Project categories">
+            {sceneCategories.map(({category,count})=><li key={category}><span className="label-dot" style={{background:`var(${categoryColors[category]})`}}/> {category} <span>{String(count).padStart(2,'0')}</span></li>)}
+          </ul>}
         </div>
       </section>
       <div className="collection-strip"><div className="wrap"><span>Built with intention. Driven by curiosity.</span><div><Code2 size={16}/><span>Web apps</span><span className="strip-separator">/</span><span>Games</span><span className="strip-separator">/</span><span>Experiments</span></div><a href="#projects">Find your next rabbit hole <ArrowDown size={14}/></a></div></div>

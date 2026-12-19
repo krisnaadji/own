@@ -124,23 +124,24 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       keyboard=false;
       hover={x:event.clientX,y:event.clientY};refreshHover();
     };
+    const finishDrag=(position?:{x:number;y:number})=>{
+      drag=undefined;hover=position;refreshHover();
+    };
     const up=(event:PointerEvent)=>{
       if(!drag||drag.id!==event.pointerId)return;
       orbit(event);
       const node=!drag.moved?hit(event.clientX,event.clientY):undefined;
-      drag=undefined;
+      finishDrag({x:event.clientX,y:event.clientY});
       if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
       if(node){
         focusIndex=nodes.findIndex(candidate=>candidate===node);
         canvas.focus({preventScroll:true});
         state.current.onSelect(node.userData.project);
-      } else {
-        refreshHover();
       }
     };
     const cancel=(event:PointerEvent)=>{
       if(drag?.id!==event.pointerId)return;
-      drag=undefined;hover=undefined;refreshHover();
+      finishDrag();
     };
     const leave=()=>{hover=undefined;refreshHover();};
     const focus=()=>{keyboard=true;refreshHover();};
