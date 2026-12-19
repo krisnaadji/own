@@ -10,6 +10,8 @@ test('catalog includes all 14 owner repositories exactly once',()=>{
 test('search matches repository names, technology, multiple words, and ignores case/whitespace',()=>{
   assert.equal(filterProjects('  CORETAX  ','All projects')[0].id,'rapi');
   assert.deepEqual(filterProjects('Python FastAPI','All projects').map(p=>p.id),['stocks']);
+  assert.deepEqual(filterProjects('Word Weave','All projects').map(p=>p.id),['daily']);
+  assert.deepEqual(filterProjects('immunizations','Everyday tools').map(p=>p.id),['sehati']);
   assert.equal(filterProjects('   ','All projects').length,14);
   assert.equal(filterProjects('not-a-real-project','All projects').length,0);
 });

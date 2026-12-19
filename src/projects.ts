@@ -28,6 +28,6 @@ export type Filter = typeof categories[number];
 export function filterProjects(query: string, category: Filter): Project[] {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return projects.filter(p => (category === 'All projects' || p.category === category) &&
-    terms.every(term => `${p.title} ${p.repo} ${p.description} ${p.category} ${p.stack.join(' ')}`.toLowerCase().includes(term)));
+    terms.every(term => `${p.title} ${p.repo} ${p.description} ${p.detail} ${p.category} ${p.stack.join(' ')}`.toLowerCase().includes(term)));
 }
 export const repoUrl = (project: Project) => `https://github.com/krisnaadji/${project.repo}`;
