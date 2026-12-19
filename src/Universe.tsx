@@ -94,14 +94,15 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       return pickProjectObject(raycaster,surfaces);
     };
     const hintForInput=()=>{
-      const node=keyboard?nodes[focusIndex]:hovered;
-      if(node===indicated&&keyboard===indicatedByKeyboard)return;
-      indicated=node;indicatedByKeyboard=keyboard;
+      const byKeyboard=keyboard||(!hover&&document.activeElement===canvas);
+      const node=byKeyboard?nodes[focusIndex]:hovered;
+      if(node===indicated&&byKeyboard===indicatedByKeyboard)return;
+      indicated=node;indicatedByKeyboard=byKeyboard;
       nodes.forEach(cube=>{
         cube.material.emissive.copy(cube.material.color);
         cube.material.emissiveIntensity=cube===node ? .5 : 0;
       });
-      setHint(node?{project:node.userData.project,keyboard}:null);
+      setHint(node?{project:node.userData.project,keyboard:byKeyboard}:null);
       wake.current();
     };
     const refreshHover=()=>{
@@ -156,6 +157,7 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       finishDrag();
     };
     const leave=()=>{hover=undefined;refreshHover();};
+    const focus=()=>{hover=undefined;refreshHover();};
     const blur=()=>{keyboard=false;hover=undefined;refreshHover();};
     const key=(event:KeyboardEvent)=>{
       if(event.altKey||event.ctrlKey||event.metaKey)return;
@@ -178,7 +180,7 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
     canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
     canvas.addEventListener('lostpointercapture',cancel); canvas.addEventListener('pointerleave',leave);
-    canvas.addEventListener('blur',blur); canvas.addEventListener('keydown',key);
+    canvas.addEventListener('focus',focus); canvas.addEventListener('blur',blur); canvas.addEventListener('keydown',key);
     canvas.addEventListener('wheel',wheel,{passive:false});
     canvas.addEventListener('webglcontextlost',lost);
     const compactViewport = window.matchMedia('(max-width: 1100px)');
@@ -232,7 +234,7 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       document.removeEventListener('visibilitychange',visibility);
       canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',lost);
       canvas.removeEventListener('lostpointercapture',cancel);canvas.removeEventListener('pointerleave',leave);
-      canvas.removeEventListener('blur',blur);canvas.removeEventListener('keydown',key);canvas.removeEventListener('wheel',wheel);
+      canvas.removeEventListener('focus',focus);canvas.removeEventListener('blur',blur);canvas.removeEventListener('keydown',key);canvas.removeEventListener('wheel',wheel);
       scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Line){object.geometry.dispose();const mats=Array.isArray(object.material)?object.material:[object.material];mats.forEach(m=>m.dispose());}});
       renderer.dispose();canvas.remove();
     };
