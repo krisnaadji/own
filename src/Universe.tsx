@@ -94,9 +94,14 @@ export default function Universe({ onSelect, onAvailability, playing, zoom, rese
     canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
     canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
     canvas.addEventListener('webglcontextlost',lost);
+    const tablet = window.matchMedia('(min-width: 761px) and (max-width: 1100px)');
     const resize=new ResizeObserver(()=>{
       const {width,height}=container.getBoundingClientRect();
-      renderer.setSize(width,height); camera.aspect=width/height; camera.updateProjectionMatrix();
+      renderer.setSize(width,height); camera.aspect=width/height;
+      const halfView = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(camera.aspect, 1));
+      const orbitRadiusAtMaxZoom = 4.8;
+      camera.position.z = tablet.matches ? Math.max(10.8, orbitRadiusAtMaxZoom / Math.sin(halfView)) : 10.8;
+      camera.updateProjectionMatrix();
     }); resize.observe(container);
     let visible=true;
     const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}); observer.observe(container);
