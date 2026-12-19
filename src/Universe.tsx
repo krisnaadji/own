@@ -169,6 +169,7 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       if(!step&&!event.repeat)state.current.onSelect(nodes[focusIndex].userData.project);
     };
     const wheel=(event:WheelEvent)=>{
+      if(event.ctrlKey||event.metaKey)return;
       event.preventDefault();
       const unit=event.deltaMode===WheelEvent.DOM_DELTA_LINE?16:
         event.deltaMode===WheelEvent.DOM_DELTA_PAGE?canvas.clientHeight:1;
