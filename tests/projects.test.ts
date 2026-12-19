@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projects,categories,filterProjects,repoUrl} from '../src/projects.ts';
+import {projects,categories,technologies,filterProjects,repoUrl} from '../src/projects.ts';
 
 test('catalog includes all 14 owner repositories exactly once',()=>{
   const expected=['Budget-Tracker','StockRecommendation','bengkel-warisan','control-loop-playground','coretax-helper','daily-games','family-monitoring','finance-bot','finance-dashboard','gold-tracker','momo-demo','own','price-drop-hunter','vehicle-tax-service-log'];
@@ -19,6 +19,20 @@ test('categories and search intersect rather than returning unrelated projects',
   assert.equal(filterProjects('gold','Play & explore').length,0);
   assert.deepEqual(filterProjects('gold','Finance').map(p=>p.id),['gold']);
   assert.equal(categories.slice(1).reduce((count,c)=>count+filterProjects('',c).length,0),projects.length);
+});
+test('technology options list every catalog stack entry once',()=>{
+  const stackEntries=new Set(projects.flatMap(p=>p.stack));
+  assert.equal(technologies.length,stackEntries.size);
+  assert.deepEqual(new Set(technologies),stackEntries);
+});
+test('technology matches exact stack entries and intersects with category and search',()=>{
+  assert.deepEqual(filterProjects('','All projects','Cloudflare Workers').map(p=>p.id),['gold','bot']);
+  assert.deepEqual(filterProjects('','All projects','Cloudflare'),[]);
+  assert.deepEqual(filterProjects('','All projects','Express').map(p=>p.id),['budget']);
+  assert.deepEqual(filterProjects('WhatsApp','Finance','Cloudflare Workers').map(p=>p.id),['bot']);
+  assert.deepEqual(filterProjects('WhatsApp','Everyday tools','Cloudflare Workers'),[]);
+  assert.deepEqual(filterProjects('WhatsApp','Finance','JavaScript'),[]);
+  assert.deepEqual(filterProjects('WhatsApp','Finance','').map(p=>p.id),['dashboard','bot']);
 });
 test('source links stay on the owner account and known demo links use HTTPS',()=>{
   for(const project of projects){
