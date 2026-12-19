@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projects,categories,filterProjects,repoUrl} from '../src/projects.ts';
+
+test('catalog includes all 14 owner repositories exactly once',()=>{
+  const expected=['Budget-Tracker','StockRecommendation','bengkel-warisan','control-loop-playground','coretax-helper','daily-games','family-monitoring','finance-bot','finance-dashboard','gold-tracker','momo-demo','own','price-drop-hunter','vehicle-tax-service-log'];
+  assert.deepEqual(projects.map(p=>p.repo).sort(),expected.sort());
+  assert.equal(new Set(projects.map(p=>p.id)).size,14);
+});
+test('search matches repository names, technology, multiple words, and ignores case/whitespace',()=>{
+  assert.equal(filterProjects('  CORETAX  ','All projects')[0].id,'rapi');
+  assert.deepEqual(filterProjects('Python FastAPI','All projects').map(p=>p.id),['stocks']);
+  assert.equal(filterProjects('   ','All projects').length,14);
+  assert.equal(filterProjects('not-a-real-project','All projects').length,0);
+});
+test('categories and search intersect rather than returning unrelated projects',()=>{
+  assert.equal(filterProjects('gold','Play & explore').length,0);
+  assert.deepEqual(filterProjects('gold','Finance').map(p=>p.id),['gold']);
+  assert.equal(categories.slice(1).reduce((count,c)=>count+filterProjects('',c).length,0),projects.length);
+});
+test('source links stay on the owner account and known demo links use HTTPS',()=>{
+  for(const project of projects){
+    assert.equal(new URL(repoUrl(project)).hostname,'github.com');
+    assert.ok(repoUrl(project).startsWith('https://github.com/krisnaadji/'));
+    if(project.live)assert.equal(new URL(project.live).protocol,'https:');
+  }
+  assert.equal(projects.find(p=>p.id==='momo')?.live,undefined);
+  assert.match(projects.find(p=>p.id==='momo')!.detail,/README only/);
+});

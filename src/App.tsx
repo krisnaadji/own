@@ -1,0 +1,73 @@
+import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from 'react';
+import { Button } from '@devin/ds-kit';
+import { ArrowUpRight, ArrowDown, ArrowRight, Github, Search, X, Pause, Play, Plus, Minus, RotateCcw, Box, MoveUpRight, LockKeyhole, Code2 } from 'lucide-react';
+import { projects, categories, filterProjects, repoUrl, type Filter, type Project } from './projects';
+import ProjectArt from './ProjectArt';
+
+const Universe=lazy(()=>import('./Universe'));
+class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed?<div className="scene-fallback"><Box size={70}/><p>Explore the project collection below.</p><a href="#projects">View all projects</a></div>:this.props.children;}
+}
+
+function ProjectDialog({project,onClose}:{project:Project;onClose:()=>void}) {
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const element=dialog.current!;
+    const previous=document.activeElement as HTMLElement|null;
+    const scroll=document.body.style.overflow;
+    element.showModal();document.body.style.overflow='hidden';
+    return()=>{document.body.style.overflow=scroll;element.close();previous?.focus();};
+  },[]);
+  return <dialog ref={dialog} className="project-dialog" aria-labelledby="dialog-title" onCancel={onClose} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="dialog-content"><button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}><X size={21}/></button>
+      <div className={`dialog-art palette-${project.art}`}><ProjectArt type={project.art}/><span>Project illustration</span></div>
+      <div className="dialog-body"><p className="eyebrow">{project.category}</p><h2 id="dialog-title">{project.title}</h2><p className="dialog-description">{project.detail}</p>
+        <div className="stack-list">{project.stack.map(tech=><span key={tech}>{tech}</span>)}</div>
+        <div className="dialog-actions">{project.live&&<a className="action-link primary" href={project.live} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={18}/></a>}<a className="action-link secondary" href={repoUrl(project)} target="_blank" rel="noreferrer"><Github size={17}/>{project.private?'View private repository':'View source'}<ArrowUpRight size={16}/></a></div>
+        {project.private&&<p className="private-note"><LockKeyhole size={13}/> Private source. GitHub access is required.</p>}
+        {!project.live&&<p className="private-note">No public live demo is linked for this project.</p>}
+        <p className="repository-name">krisnaadji / {project.repo}</p>
+      </div>
+    </div>
+  </dialog>;
+}
+
+export default function App(){
+  const [category,setCategory]=useState<Filter>('All projects');
+  const [query,setQuery]=useState('');
+  const [selected,setSelected]=useState<Project|null>(null);
+  const [playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [zoom,setZoom]=useState(1);
+  const [reset,setReset]=useState(0);
+  const [mode,setMode]=useState<'3d'|'list'>('3d');
+  const results=filterProjects(query,category);
+  useEffect(()=>{
+    const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const change=()=>setPlaying(!mq.matches);mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change);
+  },[]);
+
+  return <>
+    <a className="skip-link" href="#projects">Skip to projects</a>
+    <header className="site-header wrap"><a className="wordmark" href="#" aria-label="Krisna Adji home"><span className="monogram">k<span>.</span></span><span>krisna adji<span className="wordmark-sub">Developer & curious maker</span></span></a><nav aria-label="Main navigation"><a href="#projects">Projects <span>{projects.length.toString().padStart(2,'0')}</span></a><a href="#about">About</a><a href="https://github.com/krisnaadji" target="_blank" rel="noreferrer" className="github-nav">GitHub <ArrowUpRight size={15}/></a></nav></header>
+    <main>
+      <section className="hero wrap" aria-labelledby="hero-title">
+        <div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="tiny-cross">✳</span> A collection of curiosity</p><h1 id="hero-title">Small ideas.<br/>Real-world<br/><span>possibilities.</span></h1><p className="hero-description">I’m Krisna. I build useful things, playful experiments,<br className="desktop-break"/> and everything in between. Welcome to my little universe.</p><a className="action-link primary hero-cta" href="#projects">Explore my work <ArrowDown size={18}/></a><div className="hero-footnote"><span className="status-dot"/> Always building. Always exploring.</div></div>
+        <div className="universe-panel" aria-label="Interactive project universe"><div className="universe-top"><span><span className="status-dot"/> The project universe</span><div className="view-switch" aria-label="Universe view"><button className={mode==='3d'?'active':''} aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}><Box size={13}/> 3D</button><button className={mode==='list'?'active':''} aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Index</button></div></div>
+          {mode==='3d'?<><SceneBoundary><Suspense fallback={<div className="scene-fallback"><div className="fallback-globe">K.</div><p>Assembling the universe…</p></div>}><Universe playing={playing&&!selected} zoom={zoom} reset={reset} onSelect={setSelected}/></Suspense></SceneBoundary><div className="scene-label scene-label-one"><span className="label-dot lilac"/> Play & explore <span>03</span></div><div className="scene-label scene-label-two"><span className="label-dot mint"/> Everyday tools <span>04</span></div><div className="scene-label scene-label-three"><span className="label-dot peach"/> Finance <span>05</span></div><span className="coordinate">KA—014 / EXPLORATIONS</span><div className="universe-bottom"><span>Drag to orbit · Select a cube</span><div className="scene-controls"><button className="icon-button" aria-label={playing?'Pause rotation':'Resume rotation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><span className="control-divider"/><button className="icon-button" aria-label="Zoom out" disabled={zoom<=.8} onClick={()=>setZoom(z=>Math.max(.8,z-.1))}><Minus size={16}/></button><button className="icon-button" aria-label="Zoom in" disabled={zoom>=1.2} onClick={()=>setZoom(z=>Math.min(1.2,z+.1))}><Plus size={16}/></button><button className="icon-button" aria-label="Reset view" onClick={()=>{setZoom(1);setReset(r=>r+1);}}><RotateCcw size={14}/></button></div></div></>:<div className="universe-index"><p>14 ideas. Pick a starting point.</p>{projects.map((p,i)=><button key={p.id} onClick={()=>setSelected(p)}><span>{String(i+1).padStart(2,'0')}</span>{p.title}<ArrowUpRight size={14}/></button>)}</div>}
+        </div>
+      </section>
+      <div className="collection-strip"><div className="wrap"><span>Built with intention. Driven by curiosity.</span><div><Code2 size={16}/><span>Web apps</span><span className="strip-separator">/</span><span>Games</span><span className="strip-separator">/</span><span>Experiments</span></div><a href="#projects">Find your next rabbit hole <ArrowDown size={14}/></a></div></div>
+      <section className="projects-section wrap" id="projects" aria-labelledby="projects-title"><div className="section-heading"><div><p className="eyebrow">The collection / 01</p><h2 id="projects-title">Things I’ve put into the world<span className="accent-period">.</span></h2></div><span className="project-total">{projects.length} projects & counting <MoveUpRight size={17}/></span></div>
+        <div className="collection-toolbar"><div className="filter-list" aria-label="Project categories">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?'active':''} aria-pressed={category===c}>{c}{category===c&&<span>{c==='All projects'?projects.length:projects.filter(p=>p.category===c).length}</span>}</button>)}</div><div className="search-field"><Search size={16}/><input aria-label="Search projects" placeholder="Find a project…" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Clear search" onClick={()=>setQuery('')}><X size={14}/></button>}</div></div>
+        <p className="sr-only" role="status">{results.length} {results.length===1?'project':'projects'} found</p>
+        {results.length>0?<div className="project-grid">{results.map(p=><button key={p.id} className="project-card" onClick={()=>setSelected(p)} aria-label={`Explore ${p.title}`}><div className={`project-preview palette-${p.art}`}><ProjectArt type={p.art}/><span className="preview-category">{p.category}</span><span className="preview-open"><ArrowUpRight size={20}/></span></div><div className="project-card-info"><div className="card-title-row"><h3>{p.title}</h3><span className="project-number">{String(projects.indexOf(p)+1).padStart(2,'0')}</span></div><p>{p.description}</p><div className="card-stack">{p.stack.slice(0,2).map(t=><span key={t}>{t}</span>)}<ArrowUpRight size={16}/></div></div></button>)}</div>:<div className="empty-state"><Search size={30}/><h3>No projects in this orbit.</h3><p>Try another word or explore the full collection.</p><Button variant="secondary" onClick={()=>{setQuery('');setCategory('All projects');}}>Clear filters <ArrowRight size={16}/></Button></div>}
+      </section>
+      <section className="about-section wrap" id="about" aria-labelledby="about-title"><div className="about-stamp" aria-hidden="true"><span>K.</span><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="77"/></svg></div><div><p className="eyebrow">A little about the maker / 02</p><h2 id="about-title">Curiosity is the<br/>common thread.</h2></div><div className="about-copy"><p>From making everyday tasks a little easier to seeing what happens when an idea becomes a game, I like turning “what if” into something you can actually use.</p><p>This is a living collection of my work — polished products, works in progress, and the small experiments that started it all.</p><a href="https://github.com/krisnaadji" target="_blank" rel="noreferrer">Follow along on GitHub <ArrowUpRight size={16}/></a></div></section>
+      <section className="closing-section wrap"><p className="eyebrow">There’s always another idea.</p><h2>See what’s <span>next.</span></h2><a className="action-link primary" href="https://github.com/krisnaadji" target="_blank" rel="noreferrer">Inside my GitHub <ArrowUpRight size={18}/></a></section>
+    </main>
+    <footer className="site-footer wrap"><span>© {new Date().getFullYear()} Krisna Adji Syahputra</span><span>Made of code & a little curiosity.</span><a href="#">Back to top <ArrowUpRight size={14}/></a></footer>
+    {selected&&<ProjectDialog project={selected} onClose={()=>setSelected(null)}/>}
+  </>;
+}
