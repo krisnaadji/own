@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { projects, type Project } from './projects';
+import { pickProjectObject } from './scenePicking';
 
 type Props = { onSelect: (p: Project) => void; playing: boolean; zoom: number; reset: number };
 
@@ -69,7 +70,7 @@ export default function Universe({ onSelect, playing, zoom, reset }: Props) {
       const rect=canvas.getBoundingClientRect();
       mouse.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
       raycaster.setFromCamera(mouse,camera);
-      return raycaster.intersectObjects(nodes,false)[0]?.object;
+      return pickProjectObject(raycaster,[globe,halo,...nodes]);
     };
     const down=(event:PointerEvent)=>{
       if (event.button!==0) return;
