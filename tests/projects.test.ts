@@ -26,13 +26,22 @@ test('technology options list every catalog stack entry once',()=>{
   assert.deepEqual(new Set(technologies),stackEntries);
 });
 test('technology matches exact stack entries and intersects with category and search',()=>{
-  assert.deepEqual(filterProjects('','All projects','Cloudflare Workers').map(p=>p.id),['gold','bot']);
+  assert.deepEqual(filterProjects('','All projects','Cloudflare Workers').map(p=>p.id),['gold','hunter','garage','bot','sehati']);
   assert.deepEqual(filterProjects('','All projects','Cloudflare'),[]);
   assert.deepEqual(filterProjects('','All projects','Express').map(p=>p.id),['budget']);
   assert.deepEqual(filterProjects('WhatsApp','Finance','Cloudflare Workers').map(p=>p.id),['bot']);
   assert.deepEqual(filterProjects('WhatsApp','Everyday tools','Cloudflare Workers'),[]);
   assert.deepEqual(filterProjects('WhatsApp','Finance','JavaScript'),[]);
   assert.deepEqual(filterProjects('WhatsApp','Finance','').map(p=>p.id),['dashboard','bot']);
+});
+test('audited deployments and implementation status remain accurate',()=>{
+  const expected:Record<string,string>={loop:'https://loop-lab-8tc.pages.dev/',garasi:'https://vehicle-tax-service-log.pages.dev/',hunter:'https://price-drop-hunter.pages.dev/',sehati:'https://sehati.adji-kontak.workers.dev/',daily:'https://daily-games.adji-kontak.workers.dev/'};
+  for(const [id,url] of Object.entries(expected)) assert.equal(projects.find(p=>p.id===id)?.live,url);
+  assert.deepEqual(projects.find(p=>p.id==='sehati')?.stack,['React','TypeScript','Rust','Cloudflare Workers','D1']);
+  assert.match(projects.find(p=>p.id==='budget')!.detail,/No budgeting UI, budget endpoints, or budget persistence/);
+  assert.deepEqual(projects.find(p=>p.id==='momo')?.stack,[]);
+  assert.equal(projects.find(p=>p.id==='dashboard')?.liveRequiresSignIn,true);
+  assert.equal(projects.find(p=>p.id==='own')?.source,'https://github.com/krisnaadji/own/pull/1');
 });
 test('source links stay on the owner account and known demo links use HTTPS',()=>{
   for(const project of projects){

@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from 'react';
-import { Button } from '@devin/ds-kit';
 import { ArrowUpRight, ArrowDown, ArrowRight, Github, Search, X, Pause, Play, Plus, Minus, RotateCcw, Box, MoveUpRight, LockKeyhole, Code2 } from 'lucide-react';
-import { projects, categories, technologies, filterProjects, repoUrl, type Category, type Filter, type Project } from './projects';
+import { projects, categories, technologies, filterProjects, repoUrl, type Filter, type Project } from './projects';
 import ProjectArt from './ProjectArt';
 import { createProjectDialogHistory } from './projectDialogHistory';
 import { shouldDismissBackdrop } from './dialogDismissal';
 import { adjustZoom, categoryColors, MAX_ZOOM, MIN_ZOOM } from './sceneControls';
+import { supportsWebGL } from './webgl';
 
 const Universe=lazy(()=>import('./Universe'));
-const sceneCategories = (Object.keys(categoryColors) as Category[]).map(category => ({
+const webglAvailable=supportsWebGL();
+const sceneCategories = [...new Set(projects.map(project=>project.category))].map(category => ({
   category, count: projects.filter(project => project.category === category).length,
 }));
 class SceneBoundary extends Component<{children:ReactNode;onUnavailable:()=>void},{failed:boolean}> {
@@ -29,10 +30,11 @@ function ProjectDialog({project,onClose,trigger}:{project:Project;onClose:()=>vo
     return()=>{
       document.body.style.overflow=scroll;
       element.close();
-      if(previous?.isConnected){
-        previous.focus({preventScroll:true});
+      const focusTarget=previous?.isConnected&&!previous.matches(':disabled')?previous:document.querySelector<HTMLElement>('.view-switch button[aria-pressed="true"]');
+      if(focusTarget){
+        focusTarget.focus({preventScroll:true});
         requestAnimationFrame(()=>{
-          if(previous.isConnected&&document.activeElement===document.body)previous.focus({preventScroll:true});
+          if(focusTarget.isConnected&&document.activeElement===document.body)focusTarget.focus({preventScroll:true});
         });
       }
     };
@@ -41,9 +43,9 @@ function ProjectDialog({project,onClose,trigger}:{project:Project;onClose:()=>vo
     <div className="dialog-content"><div className="dialog-header"><button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}><X size={21}/></button></div>
       <div className={`dialog-art palette-${project.art}`}><ProjectArt type={project.art}/><span>Project illustration</span></div>
       <div className="dialog-body"><p className="eyebrow">{project.category}</p><h2 id="dialog-title">{project.title}</h2><p className="dialog-description">{project.detail}</p>
-        <div className="stack-list">{project.stack.map(tech=><span key={tech}>{tech}</span>)}</div>
-        <div className="dialog-actions">{project.live&&<a className="action-link primary" href={project.live} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={18}/></a>}<a className="action-link secondary" href={repoUrl(project)} target="_blank" rel="noreferrer"><Github size={17}/>{project.private?'View private repository':'View source'}<ArrowUpRight size={16}/></a></div>
-        {project.private&&<p className="private-note"><LockKeyhole size={13}/> Private source. GitHub access is required.</p>}
+        <div className="stack-list">{project.stack.length?project.stack.map(tech=><span key={tech}>{tech}</span>):<span>README only · No application stack</span>}</div>
+        <div className="dialog-actions">{project.live&&<a className="action-link primary" href={project.live} target="_blank" rel="noreferrer">{project.liveRequiresSignIn?'Open app · sign-in required':'Visit project'} <ArrowUpRight size={18}/></a>}{!project.private&&<a className="action-link secondary" href={project.source??repoUrl(project)} target="_blank" rel="noreferrer"><Github size={17}/>{project.source?'View portfolio source':'View source'}<ArrowUpRight size={16}/></a>}</div>
+        {project.private&&<p className="private-note"><LockKeyhole size={13}/> Private source · GitHub access required.</p>}
         {!project.live&&<p className="private-note">No public live demo is linked for this project.</p>}
         <p className="repository-name">krisnaadji / {project.repo}</p>
       </div>
@@ -59,18 +61,24 @@ export default function App(){
   const [dialogHistory]=useState(()=>createProjectDialogHistory(window.history,id=>setSelected(projects.find(p=>p.id===id)??null)));
   const dialogTrigger=useRef<{projectId:string;element:HTMLElement}|null>(null);
   const openProject=(project:Project,trigger?:HTMLElement)=>{
-    const element=trigger??sceneToggle.current;
+    const element=trigger??document.querySelector<HTMLElement>('[data-testid="universe-canvas"]')??sceneToggle.current;
     dialogTrigger.current=element?{projectId:project.id,element}:null;
     dialogHistory.open(project.id);
   };
   const [playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [zoom,setZoom]=useState(1);
   const [reset,setReset]=useState(0);
-  const [mode,setMode]=useState<'3d'|'list'>('3d');
+  const [mode,setMode]=useState<'3d'|'list'>(webglAvailable?'3d':'list');
+  const [sceneFailed,setSceneFailed]=useState(!webglAvailable);
   const [sceneReady,setSceneReady]=useState(false);
   const changeZoom=(amount:number)=>setZoom(current=>adjustZoom(current,amount));
   const searchInput=useRef<HTMLInputElement>(null);
   const sceneToggle=useRef<HTMLButtonElement>(null);
+  const indexToggle=useRef<HTMLButtonElement>(null);
+  const sceneAvailability=(available:boolean)=>{
+    setSceneReady(available);
+    if(!available){setSceneFailed(true);setMode('list');requestAnimationFrame(()=>indexToggle.current?.focus({preventScroll:true}));}
+  };
   const results=filterProjects(query,category,technology);
   const filtersActive=Boolean(query.trim()||technology||category!=='All projects');
   const clearSearch=()=>{setQuery('');searchInput.current?.focus();};
@@ -92,14 +100,14 @@ export default function App(){
       <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="tiny-cross">✳</span> A collection of curiosity</p><h1 id="hero-title">Small ideas.<br/>Real-world<br/><span>possibilities.</span></h1><p className="hero-description">I’m Krisna. I build useful things, playful experiments,<br className="desktop-break"/> and everything in between. Welcome to my little universe.</p><a className="action-link primary hero-cta" href="#projects">Explore my work <ArrowDown size={18}/></a><div className="hero-footnote"><span className="status-dot"/> Always building. Always exploring.</div></div>
         <div className="universe-showcase">
-          <div className="universe-panel" aria-label="Interactive project universe"><div className="universe-top"><span><span className="status-dot"/> The project universe · All projects</span><div className="view-switch" aria-label="Universe view"><button ref={sceneToggle} className={mode==='3d'?'active':''} aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}><Box size={13}/> 3D</button><button className={mode==='list'?'active':''} aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Index</button></div></div>
-          <div hidden={mode!=='3d'}>
-            <SceneBoundary onUnavailable={()=>setSceneReady(false)}>
+          <div className="universe-panel" aria-label="Interactive project universe"><div className="universe-top"><span><span className="status-dot"/> All projects</span><div className="view-switch" aria-label="Universe view"><button ref={sceneToggle} disabled={sceneFailed} title={sceneFailed?'3D is unavailable on this device':undefined} className={mode==='3d'?'active':''} aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}><Box size={13}/> 3D</button><button ref={indexToggle} className={mode==='list'?'active':''} aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Index</button></div></div>
+          {!sceneFailed&&<div hidden={mode!=='3d'}>
+            <SceneBoundary onUnavailable={()=>sceneAvailability(false)}>
               <Suspense fallback={<div className="scene-fallback"><div className="fallback-globe">K.</div><p>Assembling the universe…</p></div>}>
-                <Universe active={mode==='3d'} playing={playing&&!selected} zoom={zoom} reset={reset} onZoom={changeZoom} onSelect={openProject} onAvailability={setSceneReady}/>
+                <Universe active={mode==='3d'} playing={playing&&!selected} zoom={zoom} reset={reset} onZoom={changeZoom} onSelect={openProject} onAvailability={sceneAvailability}/>
               </Suspense>
             </SceneBoundary>
-            {sceneReady&&<span className="coordinate">KA—014 / EXPLORATIONS</span>}
+            {sceneReady&&<span className="coordinate">KA—{String(projects.length).padStart(3,'0')} / EXPLORATIONS</span>}
             <div className="universe-bottom"><span>{sceneReady?'Drag to orbit · Select a cube':'Use Index to explore all projects'}</span>
               <div className="scene-controls">
                 <button className="icon-button" disabled={!sceneReady} aria-label={playing?'Pause rotation':'Resume rotation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><span className="control-divider"/>
@@ -108,8 +116,8 @@ export default function App(){
                 <button className="icon-button" disabled={!sceneReady} aria-label="Reset view" onClick={()=>{setZoom(1);setReset(r=>r+1);}}><RotateCcw size={14}/></button>
               </div>
             </div>
-          </div>
-          {mode==='list'&&<div className="universe-index"><p>{projects.length} ideas. Pick a starting point.</p>{projects.map((p,i)=><button key={p.id} onClick={e=>openProject(p,e.currentTarget)}><span>{String(i+1).padStart(2,'0')}</span>{p.title}<ArrowUpRight size={14}/></button>)}</div>}
+          </div>}
+          {mode==='list'&&<div className="universe-index">{sceneFailed&&<p role="status">3D is unavailable. All projects are available in the Index.</p>}<p>{projects.length} ideas. Pick a starting point.</p>{projects.map((p,i)=><button key={p.id} onClick={e=>openProject(p,e.currentTarget)}><span>{String(i+1).padStart(2,'0')}</span>{p.title}<ArrowUpRight size={14}/></button>)}</div>}
           </div>
           {mode==='3d'&&sceneReady&&<ul className="scene-legend" role="list" aria-label="Project categories">
             {sceneCategories.map(({category,count})=><li key={category}><span className="label-dot" style={{background:`var(${categoryColors[category]})`}}/> {category} <span>{String(count).padStart(2,'0')}</span></li>)}
@@ -126,7 +134,7 @@ export default function App(){
           </div>
         </div>
         <p className={filtersActive?'result-count':'sr-only'} role="status">{results.length} {results.length===1?'project':'projects'} found</p>
-        {results.length>0?<div className="project-grid">{results.map(p=><button key={p.id} className="project-card" onClick={e=>openProject(p,e.currentTarget)} aria-label={`Explore ${p.title}`}><div className={`project-preview palette-${p.art}`}><ProjectArt type={p.art}/><span className="preview-category">{p.category}</span><span className="preview-open"><ArrowUpRight size={20}/></span></div><div className="project-card-info"><div className="card-title-row"><h3>{p.title}</h3><span className="project-number">{String(projects.indexOf(p)+1).padStart(2,'0')}</span></div><p>{p.description}</p><div className="card-stack">{p.stack.slice(0,2).map(t=><span key={t}>{t}</span>)}<ArrowUpRight size={16}/></div></div></button>)}</div>:<div className="empty-state"><Search size={30}/><h3>No projects in this orbit.</h3><p>Try another word or adjust your filters.</p><Button variant="secondary" onClick={clearFilters}>Clear filters <ArrowRight size={16}/></Button></div>}
+        {results.length>0?<div className="project-grid">{results.map(p=><button key={p.id} className="project-card" onClick={e=>openProject(p,e.currentTarget)} aria-label={`Explore ${p.title}`}><div className={`project-preview palette-${p.art}`}><ProjectArt type={p.art}/><span className="preview-category">{p.category}</span><span className="preview-open"><ArrowUpRight size={20}/></span></div><div className="project-card-info"><div className="card-title-row"><h3>{p.title}</h3><span className="project-number">{String(projects.indexOf(p)+1).padStart(2,'0')}</span></div><p>{p.description}</p><div className="card-stack">{p.stack.length?p.stack.slice(0,2).map(t=><span key={t}>{t}</span>):<span>{p.status}</span>}<ArrowUpRight size={16}/></div></div></button>)}</div>:<div className="empty-state"><Search size={30}/><h3>No projects in this orbit.</h3><p>Try another word or adjust your filters.</p><button className="action-link secondary" onClick={clearFilters}>Clear filters <ArrowRight size={16}/></button></div>}
       </section>
       <section className="about-section wrap" id="about" aria-labelledby="about-title"><div className="about-stamp" aria-hidden="true"><span>K.</span><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="77"/></svg></div><div><p className="eyebrow">A little about the maker / 02</p><h2 id="about-title">Curiosity is the<br/>common thread.</h2></div><div className="about-copy"><p>From making everyday tasks a little easier to seeing what happens when an idea becomes a game, I like turning “what if” into something you can actually use.</p><p>This is a living collection of my work — polished products, works in progress, and the small experiments that started it all.</p><a href="https://github.com/krisnaadji" target="_blank" rel="noreferrer">Follow along on GitHub <ArrowUpRight size={16}/></a></div></section>
       <section className="closing-section wrap"><p className="eyebrow">There’s always another idea.</p><h2>See what’s <span>next.</span></h2><a className="action-link primary" href="https://github.com/krisnaadji" target="_blank" rel="noreferrer">Inside my GitHub <ArrowUpRight size={18}/></a></section>

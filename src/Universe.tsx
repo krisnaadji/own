@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { projects, type Project } from './projects';
 import { pickProjectObject } from './scenePicking';
 import { cancelsSelection, categoryColors, dampingFactor, nearestYaw, orbitDelta, traversalStep } from './sceneControls';
+import { createRenderLoop } from './renderLoop';
 
 type Props = { active: boolean; onSelect: (p: Project) => void; onAvailability: (available: boolean) => void; onZoom: (amount: number) => void; playing: boolean; zoom: number; reset: number };
 const HOME_PITCH = .16;
@@ -10,8 +11,9 @@ const HOME_YAW = -.3;
 
 export default function Universe({ onSelect, onAvailability, onZoom, active, playing, zoom, reset }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const state = useRef({ onSelect, onZoom, active, playing, zoom, reset });
-  state.current = { onSelect, onZoom, active, playing, zoom, reset };
+  const wake = useRef<() => void>(()=>{});
+  const state = useRef({ onSelect, onAvailability, onZoom, active, playing, zoom, reset });
+  state.current = { onSelect, onAvailability, onZoom, active, playing, zoom, reset };
   const instructionsId = useId();
   const [failed, setFailed] = useState(false);
   const [hint, setHint] = useState<{project: Project; keyboard: boolean} | null>(null);
@@ -39,17 +41,17 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     const mint = colors.getPropertyValue('--accent').trim();
     const lilac = colors.getPropertyValue('--lilac').trim();
     const white = colors.getPropertyValue('--text').trim();
-    scene.add(new THREE.AmbientLight(white, 2.1));
-    const light = new THREE.DirectionalLight(white, 4);
+    scene.add(new THREE.AmbientLight(white, .8));
+    const light = new THREE.DirectionalLight(white, 2.6);
     light.position.set(3, 6, 5); scene.add(light);
-    const backlight = new THREE.PointLight(lilac, 35);
+    const backlight = new THREE.PointLight(lilac, 8);
     backlight.position.set(-3, 1, 3); scene.add(backlight);
 
     const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(1.34, 2), new THREE.MeshStandardMaterial({ color:mint, roughness:.58, metalness:.12, flatShading:true }));
     world.add(globe);
-    const grid = new THREE.Mesh(new THREE.IcosahedronGeometry(1.354, 2),new THREE.MeshBasicMaterial({ color: colors.getPropertyValue('--wire').trim(), wireframe:true, transparent:true, opacity:.28 }));
+    const grid = new THREE.Mesh(new THREE.IcosahedronGeometry(1.354, 2),new THREE.MeshBasicMaterial({ color: colors.getPropertyValue('--wire').trim(), wireframe:true, transparent:true, opacity:.14 }));
     world.add(grid);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.92, .12, 16, 128),new THREE.MeshStandardMaterial({ color:lilac, roughness:.48, metalness:.2 }));
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.92, .09, 12, 96),new THREE.MeshStandardMaterial({ color:lilac, roughness:.7, metalness:.1 }));
     halo.rotation.set(1.12, .1, .4); world.add(halo);
     const lineMaterial = new THREE.LineBasicMaterial({color:white, transparent:true, opacity:.12});
     for (const radius of [2.6, 3.3]) {
@@ -95,7 +97,12 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       const node=keyboard?nodes[focusIndex]:hovered;
       if(node===indicated&&keyboard===indicatedByKeyboard)return;
       indicated=node;indicatedByKeyboard=keyboard;
+      nodes.forEach(cube=>{
+        cube.material.emissive.copy(cube.material.color);
+        cube.material.emissiveIntensity=cube===node ? .5 : 0;
+      });
       setHint(node?{project:node.userData.project,keyboard}:null);
+      wake.current();
     };
     const refreshHover=()=>{
       hovered=hover&&!drag&&!keyboard?hit(hover.x,hover.y):undefined;
@@ -119,15 +126,18 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,selectionCanceled:false};
       keyboard=false;hover=undefined;refreshHover();
       canvas.setPointerCapture(event.pointerId);
+      wake.current();
     };
     const move=(event:PointerEvent)=>{
       if(drag&&drag.id!==event.pointerId)return;
       updateDrag(event);
       keyboard=false;
       hover={x:event.clientX,y:event.clientY};refreshHover();
+      wake.current();
     };
     const finishDrag=(position?:{x:number;y:number})=>{
       drag=undefined;hover=position;refreshHover();
+      wake.current();
     };
     const up=(event:PointerEvent)=>{
       if(!drag||drag.id!==event.pointerId)return;
@@ -164,7 +174,7 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
         event.deltaMode===WheelEvent.DOM_DELTA_PAGE?canvas.clientHeight:1;
       state.current.onZoom(-event.deltaY*unit*.001);
     };
-    const lost=(event:Event)=>{event.preventDefault();canvas.tabIndex=-1;setHint(null);setFailed(true);onAvailability(false);renderer.setAnimationLoop(null);canvas.remove();};
+    const lost=(event:Event)=>{event.preventDefault();loop.dispose();canvas.tabIndex=-1;setHint(null);setFailed(true);canvas.remove();state.current.onAvailability(false);};
     canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
     canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
     canvas.addEventListener('lostpointercapture',cancel); canvas.addEventListener('pointerleave',leave);
@@ -180,20 +190,21 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       const orbitRadiusAtMaxZoom = 4.8;
       camera.position.z = tablet.matches ? Math.max(10.8, orbitRadiusAtMaxZoom / Math.sin(halfView)) : 10.8;
       camera.updateProjectionMatrix();
+      wake.current();
     }); resize.observe(container);
     let visible=true;
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}); observer.observe(container);
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake.current();}); observer.observe(container);
     let previousTime:number|undefined;
-    onAvailability(true);
-    renderer.setAnimationLoop((time)=>{
-      if(!state.current.active||!visible||document.hidden){previousTime=undefined;return;}
-      const delta=previousTime===undefined?0:(time-previousTime)/1000;
+    const loop=createRenderLoop(time=>{
+      if(!state.current.active||!visible||document.hidden){previousTime=undefined;return false;}
+      const delta=previousTime===undefined?1/60:(time-previousTime)/1000;
       previousTime=time;
       const blend=dampingFactor(delta);
       if(seenReset!==state.current.reset){
         targetX=HOME_PITCH;targetY=nearestYaw(world.rotation.y,HOME_YAW);seenReset=state.current.reset;
       }
-      if(state.current.playing&&!drag&&!keyboard){
+      const spinning=state.current.playing&&!drag&&!keyboard;
+      if(spinning){
         const spin=Math.min(delta,.05);
         targetY+=spin*.09;
         globe.rotation.y+=spin*.04;grid.rotation.y=globe.rotation.y;nodes.forEach(n=>{n.rotation.y+=spin*.13;});
@@ -201,14 +212,24 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       world.rotation.x+=(targetX-world.rotation.x)*blend;
       world.rotation.y+=(targetY-world.rotation.y)*blend;
       world.scale.lerp(zoomScale.setScalar(state.current.zoom),blend);
+      const moving=Math.abs(targetX-world.rotation.x)>1e-4||Math.abs(targetY-world.rotation.y)>1e-4||Math.abs(state.current.zoom-world.scale.x)>1e-4;
+      if(!moving){world.rotation.x=targetX;world.rotation.y=targetY;world.scale.setScalar(state.current.zoom);}
       outline.visible=Boolean(indicated);
       if(indicated){outline.position.copy(indicated.position);outline.rotation.copy(indicated.rotation);}
       renderer.render(scene,camera);
       if(hover&&!drag&&!keyboard)refreshHover();
+      if(!spinning&&!moving)previousTime=undefined;
+      return spinning||moving;
     });
+    wake.current=()=>{previousTime=undefined;loop.invalidate();};
+    const visibility=()=>wake.current();
+    document.addEventListener('visibilitychange',visibility);
+    state.current.onAvailability(true);
+    loop.invalidate();
     return()=>{
-      onAvailability(false);
-      renderer.setAnimationLoop(null); resize.disconnect();observer.disconnect();
+      wake.current=()=>{};
+      loop.dispose(); resize.disconnect();observer.disconnect();
+      document.removeEventListener('visibilitychange',visibility);
       canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',lost);
       canvas.removeEventListener('lostpointercapture',cancel);canvas.removeEventListener('pointerleave',leave);
       canvas.removeEventListener('focus',focus);canvas.removeEventListener('blur',blur);canvas.removeEventListener('keydown',key);canvas.removeEventListener('wheel',wheel);
@@ -217,10 +238,12 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     };
   },[]);
 
+  useEffect(()=>wake.current(),[active,playing,zoom,reset]);
+
   return <div className="universe-render" ref={host}>
     <p id={instructionsId} className="sr-only">Use the arrow keys to move between repositories and Enter or Space to open details.</p>
     <div className="sr-only" role="status">{hint?.keyboard&&hint.project.repo}</div>
-    {hint&&<div className="scene-node-name" aria-hidden="true">{hint.project.repo}</div>}
+    {hint&&<div className="scene-node-name" aria-hidden="true"><strong>{hint.project.title}</strong><span>{hint.project.repo}</span></div>}
     {failed&&<div className="scene-fallback"><div className="fallback-globe">K.</div><p>3D isn’t available on this device.</p><a href="#projects">Explore all projects below <span aria-hidden="true">↗</span></a></div>}
   </div>;
 }
