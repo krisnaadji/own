@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { projects, type Project } from './projects';
 import { pickProjectObject } from './scenePicking';
 
-type Props = { onSelect: (p: Project) => void; playing: boolean; zoom: number; reset: number };
+type Props = { onSelect: (p: Project) => void; onAvailability: (available: boolean) => void; playing: boolean; zoom: number; reset: number };
 
-export default function Universe({ onSelect, playing, zoom, reset }: Props) {
+export default function Universe({ onSelect, onAvailability, playing, zoom, reset }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const state = useRef({ onSelect, playing, zoom, reset });
   state.current = { onSelect, playing, zoom, reset };
@@ -15,7 +15,7 @@ export default function Universe({ onSelect, playing, zoom, reset }: Props) {
     const container = host.current!;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference:'low-power' }); }
-    catch { setFailed(true); return; }
+    catch { setFailed(true); onAvailability(false); return; }
     const canvas = renderer.domElement;
     canvas.setAttribute('aria-hidden','true');
     canvas.setAttribute('data-testid','universe-canvas');
@@ -90,7 +90,7 @@ export default function Universe({ onSelect, playing, zoom, reset }: Props) {
       dragging=false; if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
     };
     const cancel=()=>{dragging=false;};
-    const lost=(event:Event)=>{event.preventDefault();setFailed(true);renderer.setAnimationLoop(null);};
+    const lost=(event:Event)=>{event.preventDefault();setFailed(true);onAvailability(false);renderer.setAnimationLoop(null);};
     canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
     canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
     canvas.addEventListener('webglcontextlost',lost);
@@ -101,6 +101,7 @@ export default function Universe({ onSelect, playing, zoom, reset }: Props) {
     let visible=true;
     const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}); observer.observe(container);
     const clock=new THREE.Clock();
+    onAvailability(true);
     renderer.setAnimationLoop(()=>{
       const delta=Math.min(clock.getDelta(),.05);
       if(!visible||document.hidden)return;
@@ -113,6 +114,7 @@ export default function Universe({ onSelect, playing, zoom, reset }: Props) {
       renderer.render(scene,camera);
     });
     return()=>{
+      onAvailability(false);
       renderer.setAnimationLoop(null); resize.disconnect();observer.disconnect();
       canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',lost);
       scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Line){object.geometry.dispose();const mats=Array.isArray(object.material)?object.material:[object.material];mats.forEach(m=>m.dispose());}});

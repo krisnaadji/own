@@ -5,9 +5,10 @@ import { projects, categories, filterProjects, repoUrl, type Filter, type Projec
 import ProjectArt from './ProjectArt';
 
 const Universe=lazy(()=>import('./Universe'));
-class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+class SceneBoundary extends Component<{children:ReactNode;onUnavailable:()=>void},{failed:boolean}> {
   state={failed:false};
   static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(){this.props.onUnavailable();}
   render(){return this.state.failed?<div className="scene-fallback"><Box size={70}/><p>Explore the project collection below.</p><a href="#projects">View all projects</a></div>:this.props.children;}
 }
 
@@ -42,6 +43,7 @@ export default function App(){
   const [zoom,setZoom]=useState(1);
   const [reset,setReset]=useState(0);
   const [mode,setMode]=useState<'3d'|'list'>('3d');
+  const [sceneReady,setSceneReady]=useState(false);
   const results=filterProjects(query,category);
   useEffect(()=>{
     const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -55,7 +57,27 @@ export default function App(){
       <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="tiny-cross">✳</span> A collection of curiosity</p><h1 id="hero-title">Small ideas.<br/>Real-world<br/><span>possibilities.</span></h1><p className="hero-description">I’m Krisna. I build useful things, playful experiments,<br className="desktop-break"/> and everything in between. Welcome to my little universe.</p><a className="action-link primary hero-cta" href="#projects">Explore my work <ArrowDown size={18}/></a><div className="hero-footnote"><span className="status-dot"/> Always building. Always exploring.</div></div>
         <div className="universe-panel" aria-label="Interactive project universe"><div className="universe-top"><span><span className="status-dot"/> The project universe</span><div className="view-switch" aria-label="Universe view"><button className={mode==='3d'?'active':''} aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}><Box size={13}/> 3D</button><button className={mode==='list'?'active':''} aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Index</button></div></div>
-          {mode==='3d'?<><SceneBoundary><Suspense fallback={<div className="scene-fallback"><div className="fallback-globe">K.</div><p>Assembling the universe…</p></div>}><Universe playing={playing&&!selected} zoom={zoom} reset={reset} onSelect={setSelected}/></Suspense></SceneBoundary><div className="scene-label scene-label-one"><span className="label-dot lilac"/> Play & explore <span>03</span></div><div className="scene-label scene-label-two"><span className="label-dot mint"/> Everyday tools <span>04</span></div><div className="scene-label scene-label-three"><span className="label-dot peach"/> Finance <span>05</span></div><span className="coordinate">KA—014 / EXPLORATIONS</span><div className="universe-bottom"><span>Drag to orbit · Select a cube</span><div className="scene-controls"><button className="icon-button" aria-label={playing?'Pause rotation':'Resume rotation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><span className="control-divider"/><button className="icon-button" aria-label="Zoom out" disabled={zoom<=.8} onClick={()=>setZoom(z=>Math.max(.8,z-.1))}><Minus size={16}/></button><button className="icon-button" aria-label="Zoom in" disabled={zoom>=1.2} onClick={()=>setZoom(z=>Math.min(1.2,z+.1))}><Plus size={16}/></button><button className="icon-button" aria-label="Reset view" onClick={()=>{setZoom(1);setReset(r=>r+1);}}><RotateCcw size={14}/></button></div></div></>:<div className="universe-index"><p>14 ideas. Pick a starting point.</p>{projects.map((p,i)=><button key={p.id} onClick={()=>setSelected(p)}><span>{String(i+1).padStart(2,'0')}</span>{p.title}<ArrowUpRight size={14}/></button>)}</div>}
+          {mode==='3d'?<>
+            <SceneBoundary onUnavailable={()=>setSceneReady(false)}>
+              <Suspense fallback={<div className="scene-fallback"><div className="fallback-globe">K.</div><p>Assembling the universe…</p></div>}>
+                <Universe playing={playing&&!selected} zoom={zoom} reset={reset} onSelect={setSelected} onAvailability={setSceneReady}/>
+              </Suspense>
+            </SceneBoundary>
+            {sceneReady&&<>
+              <div className="scene-label scene-label-one"><span className="label-dot lilac"/> Play & explore <span>03</span></div>
+              <div className="scene-label scene-label-two"><span className="label-dot mint"/> Everyday tools <span>04</span></div>
+              <div className="scene-label scene-label-three"><span className="label-dot peach"/> Finance <span>05</span></div>
+              <span className="coordinate">KA—014 / EXPLORATIONS</span>
+            </>}
+            <div className="universe-bottom"><span>{sceneReady?'Drag to orbit · Select a cube':'Use Index to explore all projects'}</span>
+              <div className="scene-controls">
+                <button className="icon-button" disabled={!sceneReady} aria-label={playing?'Pause rotation':'Resume rotation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><span className="control-divider"/>
+                <button className="icon-button" aria-label="Zoom out" disabled={!sceneReady||zoom<=.8} onClick={()=>setZoom(z=>Math.max(.8,z-.1))}><Minus size={16}/></button>
+                <button className="icon-button" aria-label="Zoom in" disabled={!sceneReady||zoom>=1.2} onClick={()=>setZoom(z=>Math.min(1.2,z+.1))}><Plus size={16}/></button>
+                <button className="icon-button" disabled={!sceneReady} aria-label="Reset view" onClick={()=>{setZoom(1);setReset(r=>r+1);}}><RotateCcw size={14}/></button>
+              </div>
+            </div>
+          </>:<div className="universe-index"><p>14 ideas. Pick a starting point.</p>{projects.map((p,i)=><button key={p.id} onClick={()=>setSelected(p)}><span>{String(i+1).padStart(2,'0')}</span>{p.title}<ArrowUpRight size={14}/></button>)}</div>}
         </div>
       </section>
       <div className="collection-strip"><div className="wrap"><span>Built with intention. Driven by curiosity.</span><div><Code2 size={16}/><span>Web apps</span><span className="strip-separator">/</span><span>Games</span><span className="strip-separator">/</span><span>Experiments</span></div><a href="#projects">Find your next rabbit hole <ArrowDown size={14}/></a></div></div>
