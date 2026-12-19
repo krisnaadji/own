@@ -181,14 +181,14 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     canvas.addEventListener('focus',focus); canvas.addEventListener('blur',blur); canvas.addEventListener('keydown',key);
     canvas.addEventListener('wheel',wheel,{passive:false});
     canvas.addEventListener('webglcontextlost',lost);
-    const tablet = window.matchMedia('(min-width: 761px) and (max-width: 1100px)');
+    const compactViewport = window.matchMedia('(max-width: 1100px)');
     const resize=new ResizeObserver(()=>{
       const {width,height}=container.getBoundingClientRect();
       if(!width||!height)return;
       renderer.setSize(width,height); camera.aspect=width/height;
       const halfView = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(camera.aspect, 1));
       const orbitRadiusAtMaxZoom = 4.8;
-      camera.position.z = tablet.matches ? Math.max(10.8, orbitRadiusAtMaxZoom / Math.sin(halfView)) : 10.8;
+      camera.position.z = compactViewport.matches ? Math.max(10.8, orbitRadiusAtMaxZoom / Math.sin(halfView)) : 10.8;
       camera.updateProjectionMatrix();
       wake.current();
     }); resize.observe(container);
