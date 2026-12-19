@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { projects, type Project } from './projects';
 import { pickProjectObject } from './scenePicking';
+import { categoryColors, dampingFactor, nearestYaw, orbitDelta, traversalStep } from './sceneControls';
 
-type Props = { onSelect: (p: Project) => void; onAvailability: (available: boolean) => void; playing: boolean; zoom: number; reset: number };
+type Props = { active: boolean; onSelect: (p: Project) => void; onAvailability: (available: boolean) => void; onZoom: (amount: number) => void; playing: boolean; zoom: number; reset: number };
+const HOME_PITCH = .16;
+const HOME_YAW = -.3;
 
-export default function Universe({ onSelect, onAvailability, playing, zoom, reset }: Props) {
+export default function Universe({ onSelect, onAvailability, onZoom, active, playing, zoom, reset }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const state = useRef({ onSelect, playing, zoom, reset });
-  state.current = { onSelect, playing, zoom, reset };
+  const state = useRef({ onSelect, onZoom, active, playing, zoom, reset });
+  state.current = { onSelect, onZoom, active, playing, zoom, reset };
+  const instructionsId = useId();
   const [failed, setFailed] = useState(false);
+  const [hint, setHint] = useState<{project: Project; keyboard: boolean} | null>(null);
 
   useEffect(() => {
     const container = host.current!;
@@ -17,7 +22,10 @@ export default function Universe({ onSelect, onAvailability, playing, zoom, rese
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference:'low-power' }); }
     catch { setFailed(true); onAvailability(false); return; }
     const canvas = renderer.domElement;
-    canvas.setAttribute('aria-hidden','true');
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role','application');
+    canvas.setAttribute('aria-label','3D project universe');
+    canvas.setAttribute('aria-describedby',instructionsId);
     canvas.setAttribute('data-testid','universe-canvas');
     container.prepend(canvas);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
@@ -25,12 +33,11 @@ export default function Universe({ onSelect, onAvailability, playing, zoom, rese
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     camera.position.set(0, .3, 10.8);
     const world = new THREE.Group();
-    world.rotation.set(.16, -.3, -.18);
+    world.rotation.set(HOME_PITCH, HOME_YAW, -.18);
     scene.add(world);
     const colors = getComputedStyle(container);
     const mint = colors.getPropertyValue('--accent').trim();
     const lilac = colors.getPropertyValue('--lilac').trim();
-    const peach = colors.getPropertyValue('--peach').trim();
     const white = colors.getPropertyValue('--text').trim();
     scene.add(new THREE.AmbientLight(white, 2.1));
     const light = new THREE.DirectionalLight(white, 4);
@@ -53,7 +60,8 @@ export default function Universe({ onSelect, onAvailability, playing, zoom, rese
     const nodes = projects.map((project, i) => {
       const angle = i / projects.length * Math.PI * 2;
       const radius = i%2===0 ? 2.7 : 3.35;
-      const node = new THREE.Mesh(new THREE.BoxGeometry(.28,.28,.28),new THREE.MeshStandardMaterial({color:[lilac,mint,peach][i%3],roughness:.32,metalness:.15}));
+      const color = colors.getPropertyValue(categoryColors[project.category]).trim();
+      const node = new THREE.Mesh(new THREE.BoxGeometry(.28,.28,.28),new THREE.MeshStandardMaterial({color,roughness:.32,metalness:.15}));
       node.position.set(Math.cos(angle)*radius, Math.sin(angle)*radius*.7, Math.sin(angle*2)*1.1);
       node.rotation.set(i*.4, i*.3, .3);
       node.userData.project = project;
@@ -61,68 +69,150 @@ export default function Universe({ onSelect, onAvailability, playing, zoom, rese
       node.add(edges); world.add(node);
       return node;
     });
+    const outline = new THREE.LineSegments(new THREE.EdgesGeometry(nodes[0].geometry), new THREE.LineBasicMaterial({color:white,depthTest:false,depthWrite:false,transparent:true}));
+    outline.scale.setScalar(1.24);
+    outline.renderOrder = 10;
+    outline.visible = false;
+    world.add(outline);
     const raycaster = new THREE.Raycaster();
-    raycaster.params.Line.threshold=.2;
     const mouse = new THREE.Vector2();
-    let dragging=false, moved=false, lastX=0, lastY=0, startX=0, startY=0;
-    let targetX=.16, targetY=-.3, seenReset=state.current.reset;
-    const hit = (event:PointerEvent) => {
+    const surfaces = [globe,halo,...nodes];
+    const zoomScale = new THREE.Vector3();
+    let drag: {id: number; x: number; y: number; moved: boolean} | undefined;
+    let hover: {x: number; y: number} | undefined;
+    let hovered: THREE.Object3D | undefined;
+    let keyboard = false, focusIndex = 0;
+    let indicated: THREE.Object3D | undefined, indicatedByKeyboard = false;
+    let targetX=HOME_PITCH, targetY=HOME_YAW, seenReset=state.current.reset;
+    const hit = (x:number,y:number) => {
       const rect=canvas.getBoundingClientRect();
-      mouse.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
+      if (x<rect.left||x>=rect.right||y<rect.top||y>=rect.bottom) return;
+      mouse.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);
       raycaster.setFromCamera(mouse,camera);
-      return pickProjectObject(raycaster,[globe,halo,...nodes]);
+      return pickProjectObject(raycaster,surfaces);
+    };
+    const hintForInput=()=>{
+      const node=keyboard?nodes[focusIndex]:hovered;
+      if(node===indicated&&keyboard===indicatedByKeyboard)return;
+      indicated=node;indicatedByKeyboard=keyboard;
+      setHint(node?{project:node.userData.project,keyboard}:null);
+    };
+    const refreshHover=()=>{
+      hovered=hover&&!drag&&!keyboard?hit(hover.x,hover.y):undefined;
+      canvas.style.cursor=drag?.moved?'grabbing':hovered?'pointer':'grab';
+      hintForInput();
+    };
+    const orbit=(event:PointerEvent)=>{
+      if(!drag||drag.id!==event.pointerId)return;
+      const delta=orbitDelta(event.clientX-drag.x,event.clientY-drag.y,drag.moved);
+      if(!delta)return;
+      drag.moved=true;
+      drag.x=event.clientX;drag.y=event.clientY;
+      targetY+=delta.yaw;
+      targetX=Math.max(-.75,Math.min(.75,targetX+delta.pitch));
     };
     const down=(event:PointerEvent)=>{
-      if (event.button!==0) return;
-      dragging=true; moved=false; startX=lastX=event.clientX; startY=lastY=event.clientY;
+      if(event.button!==0||drag)return;
+      event.preventDefault();
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+      keyboard=false;hover=undefined;refreshHover();
       canvas.setPointerCapture(event.pointerId);
     };
     const move=(event:PointerEvent)=>{
-      if(dragging) {
-        if(Math.hypot(event.clientX-startX,event.clientY-startY)>5) moved=true;
-        targetY+=(event.clientX-lastX)*.008; targetX+=(event.clientY-lastY)*.004;
-        targetX=Math.max(-.75,Math.min(.75,targetX)); lastX=event.clientX; lastY=event.clientY;
-      }
-      canvas.style.cursor=dragging?'grabbing':hit(event)?'pointer':'grab';
+      if(drag&&drag.id!==event.pointerId)return;
+      orbit(event);
+      keyboard=false;
+      hover={x:event.clientX,y:event.clientY};refreshHover();
     };
     const up=(event:PointerEvent)=>{
-      if(dragging&&!moved) { const object=hit(event); if(object) state.current.onSelect(object.userData.project); }
-      dragging=false; if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+      if(!drag||drag.id!==event.pointerId)return;
+      orbit(event);
+      const node=!drag.moved?hit(event.clientX,event.clientY):undefined;
+      drag=undefined;
+      if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+      if(node){
+        focusIndex=nodes.findIndex(candidate=>candidate===node);
+        canvas.focus({preventScroll:true});
+        state.current.onSelect(node.userData.project);
+      } else {
+        refreshHover();
+      }
     };
-    const cancel=()=>{dragging=false;};
-    const lost=(event:Event)=>{event.preventDefault();setFailed(true);onAvailability(false);renderer.setAnimationLoop(null);};
+    const cancel=(event:PointerEvent)=>{
+      if(drag?.id!==event.pointerId)return;
+      drag=undefined;hover=undefined;refreshHover();
+    };
+    const leave=()=>{hover=undefined;refreshHover();};
+    const focus=()=>{keyboard=true;refreshHover();};
+    const blur=()=>{keyboard=false;hover=undefined;refreshHover();};
+    const key=(event:KeyboardEvent)=>{
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      const step=traversalStep(event.key);
+      if(!step&&event.key!=='Enter'&&event.key!==' ')return;
+      event.preventDefault();
+      keyboard=true;
+      if(step)focusIndex=(focusIndex+step+nodes.length)%nodes.length;
+      refreshHover();
+      if(!step&&!event.repeat)state.current.onSelect(nodes[focusIndex].userData.project);
+    };
+    const wheel=(event:WheelEvent)=>{
+      event.preventDefault();
+      const unit=event.deltaMode===WheelEvent.DOM_DELTA_LINE?16:
+        event.deltaMode===WheelEvent.DOM_DELTA_PAGE?canvas.clientHeight:1;
+      state.current.onZoom(-event.deltaY*unit*.001);
+    };
+    const lost=(event:Event)=>{event.preventDefault();canvas.tabIndex=-1;setHint(null);setFailed(true);onAvailability(false);renderer.setAnimationLoop(null);canvas.remove();};
     canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
     canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
+    canvas.addEventListener('lostpointercapture',cancel); canvas.addEventListener('pointerleave',leave);
+    canvas.addEventListener('focus',focus); canvas.addEventListener('blur',blur); canvas.addEventListener('keydown',key);
+    canvas.addEventListener('wheel',wheel,{passive:false});
     canvas.addEventListener('webglcontextlost',lost);
     const resize=new ResizeObserver(()=>{
       const {width,height}=container.getBoundingClientRect();
+      if(!width||!height)return;
       renderer.setSize(width,height); camera.aspect=width/height; camera.updateProjectionMatrix();
     }); resize.observe(container);
     let visible=true;
     const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}); observer.observe(container);
-    const clock=new THREE.Clock();
+    let previousTime:number|undefined;
     onAvailability(true);
-    renderer.setAnimationLoop(()=>{
-      const delta=Math.min(clock.getDelta(),.05);
-      if(!visible||document.hidden)return;
-      if(seenReset!==state.current.reset){targetX=.16;targetY=-.3;seenReset=state.current.reset;}
-      if(!dragging&&state.current.playing)targetY+=delta*.09;
-      world.rotation.x+=(targetX-world.rotation.x)*.08;
-      world.rotation.y+=(targetY-world.rotation.y)*.08;
-      world.scale.lerp(new THREE.Vector3(state.current.zoom,state.current.zoom,state.current.zoom),.08);
-      if(state.current.playing){globe.rotation.y+=delta*.04;grid.rotation.y=globe.rotation.y;nodes.forEach(n=>{n.rotation.y+=delta*.13;});}
+    renderer.setAnimationLoop((time)=>{
+      if(!state.current.active||!visible||document.hidden){previousTime=undefined;return;}
+      const delta=previousTime===undefined?0:(time-previousTime)/1000;
+      previousTime=time;
+      const blend=dampingFactor(delta);
+      if(seenReset!==state.current.reset){
+        targetX=HOME_PITCH;targetY=nearestYaw(world.rotation.y,HOME_YAW);seenReset=state.current.reset;
+      }
+      if(state.current.playing&&!drag&&!keyboard){
+        const spin=Math.min(delta,.05);
+        targetY+=spin*.09;
+        globe.rotation.y+=spin*.04;grid.rotation.y=globe.rotation.y;nodes.forEach(n=>{n.rotation.y+=spin*.13;});
+      }
+      world.rotation.x+=(targetX-world.rotation.x)*blend;
+      world.rotation.y+=(targetY-world.rotation.y)*blend;
+      world.scale.lerp(zoomScale.setScalar(state.current.zoom),blend);
+      outline.visible=Boolean(indicated);
+      if(indicated){outline.position.copy(indicated.position);outline.rotation.copy(indicated.rotation);}
       renderer.render(scene,camera);
+      if(hover&&!drag&&!keyboard)refreshHover();
     });
     return()=>{
       onAvailability(false);
       renderer.setAnimationLoop(null); resize.disconnect();observer.disconnect();
       canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',lost);
+      canvas.removeEventListener('lostpointercapture',cancel);canvas.removeEventListener('pointerleave',leave);
+      canvas.removeEventListener('focus',focus);canvas.removeEventListener('blur',blur);canvas.removeEventListener('keydown',key);canvas.removeEventListener('wheel',wheel);
       scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Line){object.geometry.dispose();const mats=Array.isArray(object.material)?object.material:[object.material];mats.forEach(m=>m.dispose());}});
       renderer.dispose();canvas.remove();
     };
   },[]);
 
   return <div className="universe-render" ref={host}>
+    <p id={instructionsId} className="sr-only">Use the arrow keys to move between repositories and Enter or Space to open details.</p>
+    <div className="sr-only" role="status">{hint?.keyboard&&hint.project.repo}</div>
+    {hint&&<div className="scene-node-name" aria-hidden="true">{hint.project.repo}</div>}
     {failed&&<div className="scene-fallback"><div className="fallback-globe">K.</div><p>3D isn’t available on this device.</p><a href="#projects">Explore all projects below <span aria-hidden="true">↗</span></a></div>}
   </div>;
 }

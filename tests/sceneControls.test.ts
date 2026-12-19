@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { adjustZoom, categoryColors, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
+
+test('orbit and zoom damping settle equally over the same elapsed time',()=>{
+  const remaining=(hz:number)=>Array.from({length:hz},()=>1-dampingFactor(1/hz)).reduce((value,factor)=>value*factor,1);
+  assert.ok(Math.abs(remaining(30)-remaining(60))<1e-12);
+  assert.ok(Math.abs(remaining(120)-remaining(60))<1e-12);
+  assert.ok(Math.abs(dampingFactor(1/60)-.08)<1e-12);
+  assert.equal(dampingFactor(0),0);
+});
+
+test('reset uses the nearest yaw equivalent in both directions',()=>{
+  const home=-.3, turn=2*Math.PI;
+  for(const turns of [-5,-1,0,1,5]){
+    const equivalent=home+turns*turn;
+    for(const offset of [-.4,.4]){
+      assert.ok(Math.abs(nearestYaw(equivalent+offset,home)-equivalent)<1e-12);
+    }
+  }
+  assert.ok(nearestYaw(Math.PI,home)>Math.PI,'cross the wrap if it is shorter');
+});
+
+test('cube and legend colors distinguish all four project categories',()=>{
+  assert.deepEqual(categoryColors,{
+    'Play & explore':'--lilac',
+    'Everyday tools':'--accent',
+    Finance:'--peach',
+    Experiments:'--art-blue',
+  });
+});
+
+test('wheel increments and button steps share exact zoom limits',()=>{
+  assert.equal(adjustZoom(1,.035),1.035);
+  assert.equal(adjustZoom(1,2),MAX_ZOOM);
+  assert.equal(adjustZoom(1,-2),MIN_ZOOM);
+  const zoomOut=[.1,.1,.1,.1].reduce((zoom,step)=>adjustZoom(zoom,-step),MAX_ZOOM);
+  assert.equal(zoomOut,MIN_ZOOM);
+});
+
+test('orbit starts beyond the drag threshold and keeps tracking small deltas once started',()=>{
+  assert.equal(orbitDelta(3,4,false),undefined);
+  assert.deepEqual(orbitDelta(6,0,false),{pitch:0,yaw:.048});
+  assert.deepEqual(orbitDelta(1,1,true),{pitch:.004,yaw:.008});
+});
+
+test('arrow keys traverse the repository list in both directions',()=>{
+  assert.equal(traversalStep('ArrowRight'),1);
+  assert.equal(traversalStep('ArrowDown'),1);
+  assert.equal(traversalStep('ArrowLeft'),-1);
+  assert.equal(traversalStep('ArrowUp'),-1);
+  assert.equal(traversalStep('Tab'),0);
+});
