@@ -25,9 +25,11 @@ export const projects: Project[] = [
 
 export const categories = ['All projects', 'Finance', 'Everyday tools', 'Play & explore', 'Experiments'] as const;
 export type Filter = typeof categories[number];
-export function filterProjects(query: string, category: Filter): Project[] {
+export const technologies = [...new Set(projects.flatMap(p => p.stack))].sort((a,b) => a.localeCompare(b));
+export function filterProjects(query: string, category: Filter, technology = ''): Project[] {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return projects.filter(p => (category === 'All projects' || p.category === category) &&
+    (!technology || p.stack.includes(technology)) &&
     terms.every(term => `${p.title} ${p.repo} ${p.description} ${p.detail} ${p.category} ${p.stack.join(' ')}`.toLowerCase().includes(term)));
 }
 export const repoUrl = (project: Project) => `https://github.com/krisnaadji/${project.repo}`;
