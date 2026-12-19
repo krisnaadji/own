@@ -90,7 +90,14 @@ export default function Universe({ onSelect, onAvailability, playing, zoom, rese
       dragging=false; if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
     };
     const cancel=()=>{dragging=false;};
-    const lost=(event:Event)=>{event.preventDefault();setFailed(true);onAvailability(false);renderer.setAnimationLoop(null);};
+    const lost=(event:Event)=>{
+      event.preventDefault();
+      renderer.setAnimationLoop(null);
+      // Chromium may paint a lost canvas white, obscuring the fallback.
+      canvas.remove();
+      setFailed(true);
+      onAvailability(false);
+    };
     canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
     canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
     canvas.addEventListener('webglcontextlost',lost);
