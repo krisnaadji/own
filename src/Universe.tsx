@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { projects, type Project } from './projects';
 import { pickProjectObject } from './scenePicking';
-import { categoryColors, dampingFactor, nearestYaw, orbitDelta, traversalStep } from './sceneControls';
+import { cancelsSelection, categoryColors, dampingFactor, nearestYaw, orbitDelta, traversalStep } from './sceneControls';
 
 type Props = { active: boolean; onSelect: (p: Project) => void; onAvailability: (available: boolean) => void; onZoom: (amount: number) => void; playing: boolean; zoom: number; reset: number };
 const HOME_PITCH = .16;
@@ -78,7 +78,7 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     const mouse = new THREE.Vector2();
     const surfaces = [globe,halo,...nodes];
     const zoomScale = new THREE.Vector3();
-    let drag: {id: number; x: number; y: number; moved: boolean} | undefined;
+    let drag: {id: number; x: number; y: number; moved: boolean; selectionCanceled: boolean} | undefined;
     let hover: {x: number; y: number} | undefined;
     let hovered: THREE.Object3D | undefined;
     let keyboard = false, focusIndex = 0;
@@ -102,9 +102,11 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
       canvas.style.cursor=drag?.moved?'grabbing':hovered?'pointer':'grab';
       hintForInput();
     };
-    const orbit=(event:PointerEvent)=>{
+    const updateDrag=(event:PointerEvent)=>{
       if(!drag||drag.id!==event.pointerId)return;
-      const delta=orbitDelta(event.clientX-drag.x,event.clientY-drag.y,drag.moved);
+      const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+      drag.selectionCanceled=cancelsSelection(dx,dy,drag.selectionCanceled);
+      const delta=orbitDelta(dx,dy,drag.moved);
       if(!delta)return;
       drag.moved=true;
       drag.x=event.clientX;drag.y=event.clientY;
@@ -114,13 +116,13 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     const down=(event:PointerEvent)=>{
       if(event.button!==0||drag)return;
       event.preventDefault();
-      drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,selectionCanceled:false};
       keyboard=false;hover=undefined;refreshHover();
       canvas.setPointerCapture(event.pointerId);
     };
     const move=(event:PointerEvent)=>{
       if(drag&&drag.id!==event.pointerId)return;
-      orbit(event);
+      updateDrag(event);
       keyboard=false;
       hover={x:event.clientX,y:event.clientY};refreshHover();
     };
@@ -129,8 +131,8 @@ export default function Universe({ onSelect, onAvailability, onZoom, active, pla
     };
     const up=(event:PointerEvent)=>{
       if(!drag||drag.id!==event.pointerId)return;
-      orbit(event);
-      const node=!drag.moved?hit(event.clientX,event.clientY):undefined;
+      updateDrag(event);
+      const node=!drag.selectionCanceled?hit(event.clientX,event.clientY):undefined;
       finishDrag({x:event.clientX,y:event.clientY});
       if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
       if(node){

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adjustZoom, categoryColors, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
+import { adjustZoom, cancelsSelection, categoryColors, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
 
 test('orbit and zoom damping settle equally over the same elapsed time',()=>{
   const remaining=(hz:number)=>Array.from({length:hz},()=>1-dampingFactor(1/hz)).reduce((value,factor)=>value*factor,1);
@@ -42,6 +42,14 @@ test('orbit starts beyond the drag threshold and keeps tracking small deltas onc
   assert.equal(orbitDelta(3,4,false),undefined);
   assert.deepEqual(orbitDelta(6,0,false),{pitch:0,yaw:.048});
   assert.deepEqual(orbitDelta(1,1,true),{pitch:.004,yaw:.008});
+});
+
+test('a small movement cancels selection without starting orbit',()=>{
+  assert.equal(cancelsSelection(3,0,false),false);
+  const canceled=cancelsSelection(4.5,0,false);
+  assert.equal(canceled,true);
+  assert.equal(orbitDelta(4.5,0,false),undefined);
+  assert.equal(cancelsSelection(0,0,canceled),true);
 });
 
 test('arrow keys traverse the repository list in both directions',()=>{

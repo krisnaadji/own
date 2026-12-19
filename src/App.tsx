@@ -27,7 +27,7 @@ function ProjectDialog({project,onClose}:{project:Project;onClose:()=>void}) {
     element.showModal();openedAt.current=performance.now();document.body.style.overflow='hidden';
     return()=>{document.body.style.overflow=scroll;element.close();previous?.focus({preventScroll:true});};
   },[]);
-  return <dialog ref={dialog} className="project-dialog" aria-labelledby="dialog-title" onCancel={onClose} onClick={e=>{if(shouldDismissBackdrop(e.target===e.currentTarget,performance.now()-openedAt.current))onClose();}}>
+  return <dialog ref={dialog} className="project-dialog" aria-labelledby="dialog-title" onCancel={onClose} onClick={e=>{if(shouldDismissBackdrop(e.target===e.currentTarget,performance.now()-openedAt.current,e.detail))onClose();}}>
     <div className="dialog-content"><button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}><X size={21}/></button>
       <div className={`dialog-art palette-${project.art}`}><ProjectArt type={project.art}/><span>Project illustration</span></div>
       <div className="dialog-body"><p className="eyebrow">{project.category}</p><h2 id="dialog-title">{project.title}</h2><p className="dialog-description">{project.detail}</p>

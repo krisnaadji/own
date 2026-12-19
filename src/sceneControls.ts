@@ -32,6 +32,10 @@ export function traversalStep(key: string) {
   return 0;
 }
 
+export function cancelsSelection(dx: number, dy: number, alreadyCanceled: boolean) {
+  return alreadyCanceled || Math.hypot(dx, dy) > 3;
+}
+
 export function orbitDelta(dx: number, dy: number, moved: boolean) {
   if (!moved && Math.hypot(dx, dy) <= 5) return;
   return { pitch: dy * .004, yaw: dx * .008 };
