@@ -38,6 +38,11 @@ test('search matches repository names, technology, multiple words, and ignores c
   assert.equal(filterProjects('   ', 'All projects').length, 12);
   assert.equal(filterProjects('not-a-real-project', 'All projects').length, 0);
 });
+test('search finds each project by its displayed label', () => {
+  for (const project of projects) {
+    assert.ok(filterProjects(project.kind, 'All projects').includes(project), project.kind);
+  }
+});
 test('categories and search intersect rather than returning unrelated projects', () => {
   assert.equal(filterProjects('gold', 'Play & explore').length, 0);
   assert.deepEqual(

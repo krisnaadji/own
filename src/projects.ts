@@ -237,7 +237,7 @@ export function filterProjects(query: string, category: Filter, technology = '')
       (category === 'All projects' || p.category === category) &&
       (!technology || p.stack.includes(technology)) &&
       terms.every((term) =>
-        `${p.title} ${p.repo} ${p.description} ${p.detail} ${p.category} ${p.stack.join(' ')}`
+        `${p.title} ${p.repo} ${p.kind} ${p.description} ${p.detail} ${p.category} ${p.stack.join(' ')}`
           .toLowerCase()
           .includes(term),
       ),
