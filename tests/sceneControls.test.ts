@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projects } from '../src/projects.ts';
 import { adjustZoom, cancelsSelection, projectIndex, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
 
 test('orbit and zoom damping settle equally over the same elapsed time',()=>{
@@ -22,9 +23,10 @@ test('reset uses the nearest yaw equivalent in both directions',()=>{
 });
 
 test('the arm wraps around the complete catalog in both directions', () => {
-  assert.equal(projectIndex(0, -1, 14), 13);
-  assert.equal(projectIndex(13, 1, 14), 0);
-  assert.equal(projectIndex(3, 1, 14), 4);
+  const count = projects.length;
+  assert.equal(projectIndex(0, -1, count), count - 1);
+  assert.equal(projectIndex(count - 1, 1, count), 0);
+  assert.equal(projectIndex(3, 1, count), 4);
 });
 
 test('wheel increments and button steps share exact zoom limits',()=>{
