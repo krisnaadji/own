@@ -95,7 +95,7 @@
   letter-spacing: -0.05em;
 }
 .wordmark img {
-  width: 63px;
+  width: 88px;
   filter: brightness(0) invert(1);
 }
 .wordmark small {
@@ -368,8 +368,8 @@
 .right-grip img {
   position: absolute;
   top: 13%;
-  left: 30%;
-  width: 36%;
+  left: 21%;
+  width: 54%;
   opacity: 0.66;
   filter: grayscale(1);
 }
@@ -472,7 +472,7 @@
     font-size: 18px;
   }
   .wordmark img {
-    width: 52px;
+    width: 70px;
   }
   .wordmark small {
     font-size: 13px;
@@ -523,7 +523,7 @@
     font-size: 11px;
   }
   .wordmark img {
-    width: 43px;
+    width: 55px;
   }
   .feature {
     display: flex;
@@ -626,7 +626,7 @@
     display: none;
   }
   .wordmark img {
-    width: 36px;
+    width: 43px;
   }
   .wordmark {
     font-size: 16px;
@@ -636,10 +636,12 @@
   }
 }
 @media (max-width: 365px) {
-  .wordmark img {
-    display: none;
+  .site-header nav {
+    gap: 8px;
+    font-size: 13px;
   }
   .wordmark {
+    gap: 6px;
     font-size: 14px;
   }
 }

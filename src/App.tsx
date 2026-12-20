@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from 'react';
-import Lenis from 'lenis';
+import { enableSmoothScroll } from './scroll';
 import 'lenis/dist/lenis.css';
 import {
   ArrowUpRight,
@@ -219,15 +219,7 @@ export default function App() {
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     if (reduced || selected) return;
-    const scroll = new Lenis({
-      autoRaf: true,
-      lerp: 0.11,
-      stopInertiaOnNavigate: true,
-      virtualScroll: ({ event, deltaX, deltaY }) =>
-        !event.defaultPrevented &&
-        !(event instanceof WheelEvent && (event.shiftKey || Math.abs(deltaX) > Math.abs(deltaY))),
-    });
-    return () => scroll.destroy();
+    return enableSmoothScroll();
   }, [reduced, selected]);
   const [index, setIndex] = useState(0);
   const current = projects[index];
@@ -296,7 +288,7 @@ export default function App() {
       </a>
       <main>
         <Showcase index={index} select={setIndex} step={step} open={openProject} />
-        <section className="projects-section wrap" id="projects" aria-labelledby="projects-title">
+        <section className="projects-section wrap" id="projects" tabIndex={-1} aria-labelledby="projects-title">
           <div className="section-heading">
             <h2 id="projects-title">
               Projects<sup>{projects.length}</sup>
@@ -417,7 +409,7 @@ export default function App() {
             </div>
           )}
         </section>
-        <section className="about-section wrap" id="about" aria-labelledby="about-title">
+        <section className="about-section wrap" id="about" tabIndex={-1} aria-labelledby="about-title">
           <div className="about-copy">
             <h2 id="about-title">Krisna Adji Syahputra</h2>
             <p>Software Engineer</p>

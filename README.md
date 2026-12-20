@@ -25,7 +25,7 @@ npm start      # production preview at http://localhost:4173
 - Drag to orbit, focus the rover to zoom with a mouse wheel, or use the zoom and reset buttons. Pause suspends idle motion. Reduced motion disables idle and project-change animation by default.
 - Browse the screenshot grid or switch to the compact index. Both work without WebGL, even if the scene import fails or the graphics context is lost.
 - Search by title, repository name, description, category, or technology. Search, category, and technology filters combine, with a visible result count.
-- Project details fit the viewport without scrolling in a native dialog with Escape, mobile/browser Back, focus containment, and focus restoration. Lenis smooths wheel scrolling outside the dialog unless reduced motion is active. Touch scrolling stays native.
+- Project details fit the viewport without scrolling in a native dialog with Escape, mobile/browser Back, focus containment, and focus restoration. Lenis eases wheel scrolling, touch momentum and section links outside the dialog unless reduced motion is active. Horizontal gestures and pinch zoom stay native.
 - Live-project links are shown only when verified in source or deployment configuration. Private repositories show an access-required label rather than a dead source link; sign-in-required apps are labeled.
 
 ## Content and design

@@ -92,7 +92,7 @@ function Console({ index, open, step }: Pick<Props, 'index' | 'open' | 'step'>) 
           </button>
         </div>
         <div className="grip right-grip">
-          <img src="/favicon.svg" alt="" />
+          <img src="/kas.svg" alt="" />
           <button
             className="cap expand"
             title="Open project"
@@ -159,6 +159,7 @@ export default function Showcase({ index, select, step, open }: Props) {
     <section
       className="showcase"
       id="top"
+      tabIndex={-1}
       aria-label="Selected work"
       aria-roledescription="carousel"
       ref={stage}
@@ -177,7 +178,7 @@ export default function Showcase({ index, select, step, open }: Props) {
           aria-label="Krisna Adji Syahputra, Software Engineer, home"
           onClick={() => select(0)}
         >
-          <img src="/favicon.svg" alt="" />
+          <img src="/kas.svg" alt="KAS" />
           <span>
             Krisna Adji Syahputra<small>Software Engineer</small>
           </span>

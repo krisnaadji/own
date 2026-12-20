@@ -9,7 +9,11 @@
   background: var(--paper);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+:root::-webkit-scrollbar,
+.frames::-webkit-scrollbar {
+  display: none;
 }
 * {
   box-sizing: border-box;
