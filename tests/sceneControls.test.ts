@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adjustZoom, cancelsSelection, categoryColors, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
+import { adjustZoom, cancelsSelection, projectIndex, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
 
 test('orbit and zoom damping settle equally over the same elapsed time',()=>{
   const remaining=(hz:number)=>Array.from({length:hz},()=>1-dampingFactor(1/hz)).reduce((value,factor)=>value*factor,1);
@@ -21,13 +21,10 @@ test('reset uses the nearest yaw equivalent in both directions',()=>{
   assert.ok(nearestYaw(Math.PI,home)>Math.PI,'cross the wrap if it is shorter');
 });
 
-test('cube and legend colors distinguish all four project categories',()=>{
-  assert.deepEqual(categoryColors,{
-    'Play & explore':'--lilac',
-    'Everyday tools':'--accent',
-    Finance:'--peach',
-    Experiments:'--art-blue',
-  });
+test('the arm wraps around the complete catalog in both directions', () => {
+  assert.equal(projectIndex(0, -1, 14), 13);
+  assert.equal(projectIndex(13, 1, 14), 0);
+  assert.equal(projectIndex(3, 1, 14), 4);
 });
 
 test('wheel increments and button steps share exact zoom limits',()=>{

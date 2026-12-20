@@ -1,11 +1,6 @@
-import type { Category } from './projects';
-
-export const categoryColors = {
-  'Play & explore': '--lilac',
-  'Everyday tools': '--accent',
-  Finance: '--peach',
-  Experiments: '--art-blue',
-} as const satisfies Record<Category, `--${string}`>;
+export function projectIndex(index: number, step: number, count: number) {
+  return (index + step + count) % count;
+}
 
 export const MIN_ZOOM = .8;
 export const MAX_ZOOM = 1.2;

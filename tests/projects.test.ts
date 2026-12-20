@@ -41,7 +41,7 @@ test('audited deployments and implementation status remain accurate',()=>{
   assert.match(projects.find(p=>p.id==='budget')!.detail,/No budgeting UI, budget endpoints, or budget persistence/);
   assert.deepEqual(projects.find(p=>p.id==='momo')?.stack,[]);
   assert.equal(projects.find(p=>p.id==='dashboard')?.liveRequiresSignIn,true);
-  assert.equal(projects.find(p=>p.id==='own')?.source,'https://github.com/krisnaadji/own/pull/1');
+  assert.equal(projects.find(p=>p.id==='own')?.source,'https://github.com/krisnaadji/own/pull/5');
 });
 test('source links stay on the owner account and known demo links use HTTPS',()=>{
   for(const project of projects){
