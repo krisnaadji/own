@@ -245,9 +245,10 @@ h3 {
   }
   .technology-filter::picker(select) {
     min-width: min(216px, 90vw);
-    max-height: min(344px, 48dvh);
+    max-height: min(322px, 48dvh);
     margin-block: 8px;
     padding: 6px;
+    scroll-padding-block: 6px;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--paper);
