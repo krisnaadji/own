@@ -66,12 +66,12 @@ export const projects: Project[] = [
     screens: [
       {
         id: 'loop',
-        alt: 'Loop Lab running a drone simulation with tuning controls and a response plot.',
+        alt: 'A 3D drone climbing toward its target altitude with controls for PID gains and the target.',
         caption: 'Hovering drone simulation',
       },
       {
         id: 'loop-line',
-        alt: 'A simulated robot following a curved path with its tracking error plotted over time.',
+        alt: 'A 3D robot following a curved path with its position, target and tracking error displayed.',
         caption: 'Line follower simulation',
       },
     ],
