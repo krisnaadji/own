@@ -22,8 +22,8 @@ type Props = {
 
 function Console({ index, open, step }: Pick<Props, 'index' | 'open' | 'step'>) {
   const project = projects[index];
-  const drag = useRef<number | null>(null);
-  const swiped = useRef(false);
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
 
   function tilt(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType !== 'mouse') return;
@@ -61,8 +61,8 @@ function Console({ index, open, step }: Pick<Props, 'index' | 'open' | 'step'>) 
             aria-label={'Inspect ' + project.title}
             onPointerDown={(e) => {
               if (!e.isPrimary || e.button !== 0) return;
-              swiped.current = false;
-              drag.current = e.clientX;
+              suppressClick.current = false;
+              drag.current = { x: e.clientX, y: e.clientY };
               e.currentTarget.setPointerCapture(e.pointerId);
             }}
             onPointerCancel={(e) => {
@@ -70,13 +70,16 @@ function Console({ index, open, step }: Pick<Props, 'index' | 'open' | 'step'>) 
             }}
             onPointerUp={(e) => {
               if (!e.isPrimary || drag.current === null) return;
-              const dx = e.clientX - drag.current;
+              const dx = e.clientX - drag.current.x;
+              const dy = e.clientY - drag.current.y;
               drag.current = null;
-              swiped.current = Math.abs(dx) > 12;
-              if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+              suppressClick.current =
+                Math.hypot(dx, dy) > 12 ||
+                !e.currentTarget.contains(document.elementFromPoint(e.clientX, e.clientY));
+              if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
             }}
             onClick={(e) => {
-              if (!swiped.current || e.detail === 0) open(project, e.currentTarget);
+              if (!suppressClick.current || e.detail === 0) open(project, e.currentTarget);
             }}
           >
             <img
