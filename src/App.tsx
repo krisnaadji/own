@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, Component, type ReactNode } from 'react';
 import { enableSmoothScroll } from './scroll';
 import 'lenis/dist/lenis.css';
 import {
@@ -72,7 +72,10 @@ function ProjectDialog({
   const [index, setIndex] = useState(0);
   const screen = project.screens[index];
   const count = project.screens.length;
-  const step = (direction: number) => setIndex((current) => projectIndex(current, direction, count));
+  const step = useCallback(
+    (direction: number) => setIndex((current) => projectIndex(current, direction, count)),
+    [count],
+  );
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const openedAt = useRef(Infinity);
   useEffect(() => {
@@ -98,17 +101,24 @@ function ProjectDialog({
       }
     };
   }, [trigger]);
+  useEffect(() => {
+    // Hiding a focused control at a breakpoint can return focus to the body.
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.stopPropagation();
+      if (event.defaultPrevented || event.isComposing) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [step]);
   return (
     <dialog
       ref={dialog}
       className="project-dialog"
       aria-labelledby="dialog-title"
-      onKeyDown={(event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        step(event.key === 'ArrowLeft' ? -1 : 1);
-      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
