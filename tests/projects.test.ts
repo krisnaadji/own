@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projects, categories, technologies, filterProjects, repoUrl, screenshot } from '../src/projects.ts';
 
-test('catalog includes the 12 selected repositories exactly once', () => {
+test('catalog includes the 11 selected repositories exactly once', () => {
   const expected = [
     'StockRecommendation',
     'bengkel-warisan',
@@ -14,12 +14,16 @@ test('catalog includes the 12 selected repositories exactly once', () => {
     'finance-bot',
     'finance-dashboard',
     'gold-tracker',
-    'momo-demo',
     'price-drop-hunter',
     'vehicle-tax-service-log',
   ];
   assert.deepEqual(projects.map((p) => p.repo).sort(), expected.sort());
-  assert.equal(new Set(projects.map((p) => p.id)).size, 12);
+  assert.equal(new Set(projects.map((p) => p.id)).size, 11);
+});
+test('lead with Sehati and Loop Lab, then end with the two games', () => {
+  const ids = projects.map((p) => p.id);
+  assert.deepEqual(ids.slice(0, 2), ['sehati', 'loop']);
+  assert.deepEqual(ids.slice(-2), ['garage', 'daily']);
 });
 test('search matches repository names, technology, multiple words, and ignores case/whitespace', () => {
   assert.equal(filterProjects('  CORETAX  ', 'All projects')[0].id, 'rapi');
@@ -35,7 +39,7 @@ test('search matches repository names, technology, multiple words, and ignores c
     filterProjects('immunizations', 'Everyday tools').map((p) => p.id),
     ['sehati'],
   );
-  assert.equal(filterProjects('   ', 'All projects').length, 12);
+  assert.equal(filterProjects('   ', 'All projects').length, 11);
   assert.equal(filterProjects('not-a-real-project', 'All projects').length, 0);
 });
 test('search finds each project by its displayed label', () => {
@@ -62,7 +66,7 @@ test('technology options list every catalog stack entry once', () => {
 test('technology matches exact stack entries and intersects with category and search', () => {
   assert.deepEqual(
     filterProjects('', 'All projects', 'Cloudflare Workers').map((p) => p.id),
-    ['garage', 'hunter', 'gold', 'sehati', 'bot'],
+    ['sehati', 'hunter', 'gold', 'bot', 'garage'],
   );
   assert.deepEqual(filterProjects('', 'All projects', 'Cloudflare'), []);
   assert.deepEqual(
@@ -97,7 +101,6 @@ test('audited deployments and implementation status remain accurate', () => {
     'Cloudflare Workers',
     'D1',
   ]);
-  assert.deepEqual(projects.find((p) => p.id === 'momo')?.stack, []);
   assert.equal(projects.find((p) => p.id === 'dashboard')?.liveRequiresSignIn, true);
 });
 test('source links stay on the owner account and known demo links use HTTPS', () => {
@@ -106,8 +109,6 @@ test('source links stay on the owner account and known demo links use HTTPS', ()
     assert.ok(repoUrl(project).startsWith('https://github.com/krisnaadji/'));
     if (project.live) assert.equal(new URL(project.live).protocol, 'https:');
   }
-  assert.equal(projects.find((p) => p.id === 'momo')?.live, undefined);
-  assert.match(projects.find((p) => p.id === 'momo')!.detail, /README only/);
 });
 
 test('desktop and optional phone previews resolve to local WebP files with descriptions', () => {
@@ -122,6 +123,5 @@ test('desktop and optional phone previews resolve to local WebP files with descr
       assert.equal(file.toString('ascii', 8, 12), 'WEBP', p.id);
     }
   }
-  assert.match(projects.find((p) => p.id === 'momo')!.caption, /README/);
   assert.match(projects.find((p) => p.id === 'bot')!.caption, /sample/);
 });

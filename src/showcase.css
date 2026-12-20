@@ -617,7 +617,7 @@
     inset: -10px;
   }
 }
-@media (max-width: 395px) {
+@media (max-width: 455px) {
   .site-header nav {
     gap: 13px;
     font-size: 14px;
@@ -633,6 +633,14 @@
   }
   .wordmark small {
     font-size: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .wordmark img {
+    display: none;
+  }
+  .wordmark {
+    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

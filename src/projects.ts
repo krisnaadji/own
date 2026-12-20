@@ -1,4 +1,4 @@
-export type Category = 'Finance' | 'Everyday tools' | 'Play & explore' | 'Experiments';
+export type Category = 'Finance' | 'Everyday tools' | 'Play & explore';
 export type Project = {
   id: string;
   title: string;
@@ -15,26 +15,27 @@ export type Project = {
   phone?: boolean;
   live?: string;
   liveRequiresSignIn?: boolean;
-  status?: string;
 };
 
 // Public portfolio: only include screen captures from fresh sessions or demo fixtures.
 export const projects: Project[] = [
   {
-    id: 'garage',
-    title: 'Bengkel Warisan',
-    repo: 'bengkel-warisan',
-    category: 'Play & explore',
-    description: 'Inherit a workshop, repair vehicles and build a crew to keep it running.',
+    id: 'sehati',
+    title: 'Sehati',
+    repo: 'family-monitoring',
+    category: 'Everyday tools',
+    description: 'Keep pregnancy visits, growth charts and immunizations in one family timeline.',
     detail:
-      'A garage-management simulation built in Godot. Run the workshop day by day, repair vehicles, manage staff and parts, and grow the business. Playable in the browser.',
-    stack: ['GDScript', 'Godot', 'Cloudflare Workers', 'D1'],
+      'Share pregnancy visits, growth charts and immunizations with family members. Sehati keeps records; it does not give medical advice.',
+    stack: ['React', 'TypeScript', 'Rust', 'Cloudflare Workers', 'D1'],
     private: true,
-    theme: '#214fe5',
-    kind: 'Garage simulator',
-    alt: 'Bengkel Warisan’s 3D workshop with three cars in the repair bays and an active job sheet.',
-    caption: 'In-game view',
-    live: 'https://garage-sim.adji-kontak.workers.dev',
+    theme: '#145398',
+    kind: 'Family health',
+    alt: 'The Sehati public landing page introducing shared family health records.',
+    caption: 'Public landing page',
+    phone: true,
+    live: 'https://sehati.adji-kontak.workers.dev/',
+    liveRequiresSignIn: true,
   },
   {
     id: 'loop',
@@ -43,7 +44,7 @@ export const projects: Project[] = [
     category: 'Play & explore',
     description: 'Tune a PID controller and see how a simulated drone responds to a push.',
     detail:
-      'A browser playground for control systems. Tune PID gains and watch a hovering drone, line-following robot, and inverted pendulum respond in real time. Scored levels turn experimentation into a challenge.',
+      'Tune PID gains and see how a hovering drone, a line-following robot and an inverted pendulum respond in real time.',
     stack: ['TypeScript', 'React', 'Vite'],
     private: true,
     theme: '#006554',
@@ -54,30 +55,13 @@ export const projects: Project[] = [
     live: 'https://loop-lab-8tc.pages.dev/',
   },
   {
-    id: 'daily',
-    title: 'Daily Games',
-    repo: 'daily-games',
-    category: 'Play & explore',
-    description: 'Swap letters in Word Weave or connect colored paths in Conduit.',
-    detail:
-      'Daily Games pairs Word Weave, a letter-swapping puzzle, with Conduit, a grid of colored paths. Revisit past boards in the archive and track progress between puzzles.',
-    stack: ['C# / .NET', 'React', 'TypeScript'],
-    private: true,
-    theme: '#6b39c6',
-    kind: 'Puzzle games',
-    alt: 'The Word Weave tile puzzle with its swap counter, hints and timer.',
-    caption: 'Word Weave with a sample puzzle',
-    phone: true,
-    live: 'https://daily-games.adji-kontak.workers.dev/',
-  },
-  {
     id: 'garasi',
     title: 'Garasi',
     repo: 'vehicle-tax-service-log',
     category: 'Everyday tools',
     description: 'See when your car needs a service, a tax payment or a new plate.',
     detail:
-      'A phone-friendly vehicle companion for Indonesian cars and motorbikes. Keep track of STNK tax, plate renewals, insurance, and service history, with calendar exports and browser-local storage.',
+      'Track STNK tax, plate renewals and service history for cars and motorbikes in Indonesia. Export reminders to your calendar.',
     stack: ['TypeScript', 'React', 'PWA'],
     private: true,
     theme: '#2d5a9a',
@@ -94,7 +78,7 @@ export const projects: Project[] = [
     category: 'Everyday tools',
     description: 'Compare prices over time and get an alert when an item hits your target.',
     detail:
-      'A mobile-friendly watchlist for Tokopedia and Shopee. Follow real price history, set targets, and optionally connect background checks and Telegram alerts. Available in Bahasa Indonesia and English.',
+      'Watch Tokopedia and Shopee prices over time. Set a target for each item and get Telegram alerts when the price drops.',
     stack: ['TypeScript', 'React', 'Cloudflare Pages', 'Cloudflare Workers', 'PWA'],
     private: true,
     theme: '#ac3f16',
@@ -111,7 +95,7 @@ export const projects: Project[] = [
     category: 'Finance',
     description: 'Track gold purchases and see what your bars would be worth at today’s buyback price.',
     detail:
-      'A personal gold journal for Antam, UBS, and Galeri 24 bars. Track purchases and sales, understand buyback spreads, and set price alerts. Your portfolio stays in your browser.',
+      'Track purchases and sales of Antam, UBS and Galeri 24 bars. Compare buyback prices and set alerts without uploading your holdings.',
     stack: ['JavaScript', 'Cloudflare Workers', 'Web Push'],
     private: true,
     theme: '#79501b',
@@ -128,7 +112,7 @@ export const projects: Project[] = [
     category: 'Everyday tools',
     description: 'Organize a year of freelance income and expenses for an Indonesian tax return.',
     detail:
-      'A bilingual, local-first annual SPT preparation helper for Indonesian freelancers. Organize income and expenses, reconcile withholding slips, and prepare a filing packet. PDF reading happens on-device without retaining PDFs or extracted text. Independent of DJP; it does not submit tax returns.',
+      'Prepare an annual SPT with freelance income and withholding slips. Rapi reads PDFs on your device and does not submit tax returns.',
     stack: ['TypeScript', 'React', 'Vite', 'PDF.js'],
     private: true,
     theme: '#344942',
@@ -139,31 +123,13 @@ export const projects: Project[] = [
     live: 'https://coretax-helper.pages.dev/',
   },
   {
-    id: 'sehati',
-    title: 'Sehati',
-    repo: 'family-monitoring',
-    category: 'Everyday tools',
-    description: 'Keep pregnancy visits, growth charts and immunizations in one family timeline.',
-    detail:
-      'A shared family health timeline for pregnancy visits, child growth, immunizations, supplements, and documents. Production uses a Rust Cloudflare Worker and D1, with a React/TypeScript frontend. The .NET/PostgreSQL API remains a reference backend. A record keeper and comparator, not a medical advisor. Family access is required; no private household records are included here.',
-    stack: ['React', 'TypeScript', 'Rust', 'Cloudflare Workers', 'D1'],
-    private: true,
-    theme: '#145398',
-    kind: 'Family health',
-    alt: 'The Sehati public landing page introducing shared family health records.',
-    caption: 'Public landing page',
-    phone: true,
-    live: 'https://sehati.adji-kontak.workers.dev/',
-    liveRequiresSignIn: true,
-  },
-  {
     id: 'dashboard',
     title: 'Finance Dashboard',
     repo: 'finance-dashboard',
     category: 'Finance',
     description: 'Review WhatsApp transactions and manage shared accounts from the web.',
     detail:
-      'The web companion to Finance Bot. Browse transactions, manage personal or shared accounts, invite members, and generate WhatsApp setup codes from a single dashboard.',
+      'Review Finance Bot transactions, invite people to a shared account and generate WhatsApp setup codes from your browser.',
     stack: ['TypeScript', 'Next.js', 'Supabase'],
     private: false,
     theme: '#4e413a',
@@ -181,7 +147,7 @@ export const projects: Project[] = [
     category: 'Finance',
     description: 'Record an expense in a WhatsApp message and ask for a monthly summary.',
     detail:
-      'A WhatsApp bot that records transactions in personal or shared finance accounts using natural language. Built with TypeScript on Cloudflare Workers, with Groq and Gemini adapters and Supabase/PostgreSQL storage.',
+      'Send a WhatsApp message to record income or expenses in a personal or shared account, then ask for a summary.',
     stack: ['TypeScript', 'Cloudflare Workers', 'Supabase', 'PostgreSQL'],
     private: false,
     theme: '#086451',
@@ -196,7 +162,7 @@ export const projects: Project[] = [
     category: 'Finance',
     description: 'Compare five scoring methods for Indonesian stocks in a local research tool.',
     detail:
-      'A local research dashboard for Indonesian equities. Combines technical, fundamental, quantitative, machine-learning, and sentiment scorers with transparent per-method breakdowns. Research tooling, not brokerage execution.',
+      'Compare technical, fundamental, quantitative, machine learning and sentiment scores for Indonesian equities. Research only.',
     stack: ['Python', 'FastAPI', 'Streamlit'],
     private: true,
     theme: '#363e93',
@@ -205,29 +171,41 @@ export const projects: Project[] = [
     caption: 'Local Streamlit dashboard with sample results',
   },
   {
-    id: 'momo',
-    title: 'Momo Demo',
-    repo: 'momo-demo',
-    category: 'Experiments',
-    description: 'A README with a project name. There’s no app to run yet.',
-    detail: 'This repository contains a README only. There is no application or demo to run yet.',
-    stack: [],
+    id: 'garage',
+    title: 'Bengkel Warisan',
+    repo: 'bengkel-warisan',
+    category: 'Play & explore',
+    description: 'Inherit a workshop, repair vehicles and build a crew to keep it running.',
+    detail:
+      'Run a workshop in your browser. Diagnose faults, source parts and hire a crew to keep three repair bays busy.',
+    stack: ['GDScript', 'Godot', 'Cloudflare Workers', 'D1'],
     private: true,
-    theme: '#494453',
-    kind: 'Repository',
-    alt: 'The full Momo Demo README, which contains only the heading momo-demo.',
-    caption: 'README only',
-    status: 'README only',
+    theme: '#214fe5',
+    kind: 'Garage simulator',
+    alt: 'Bengkel Warisan’s 3D workshop with three cars in the repair bays and an active job sheet.',
+    caption: 'In-game view',
+    live: 'https://garage-sim.adji-kontak.workers.dev',
+  },
+  {
+    id: 'daily',
+    title: 'Daily Games',
+    repo: 'daily-games',
+    category: 'Play & explore',
+    description: 'Swap letters in Word Weave or connect colored paths in Conduit.',
+    detail:
+      'Swap letters in Word Weave or connect paths in Conduit. Return to earlier puzzles in the archive and track your progress.',
+    stack: ['C# / .NET', 'React', 'TypeScript'],
+    private: true,
+    theme: '#6b39c6',
+    kind: 'Puzzle games',
+    alt: 'The Word Weave tile puzzle with its swap counter, hints and timer.',
+    caption: 'Word Weave with a sample puzzle',
+    phone: true,
+    live: 'https://daily-games.adji-kontak.workers.dev/',
   },
 ];
 
-export const categories = [
-  'All projects',
-  'Finance',
-  'Everyday tools',
-  'Play & explore',
-  'Experiments',
-] as const;
+export const categories = ['All projects', 'Finance', 'Everyday tools', 'Play & explore'] as const;
 export type Filter = (typeof categories)[number];
 export const technologies = [...new Set(projects.flatMap((p) => p.stack))].sort((a, b) => a.localeCompare(b));
 export function filterProjects(query: string, category: Filter, technology = ''): Project[] {

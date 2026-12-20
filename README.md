@@ -1,6 +1,6 @@
-# Krisna Adji — robotics & automation
+# Krisna Adji Syahputra, Software Engineer
 
-A handheld project console, a searchable gallery of 12 projects, and an interactive Three.js robot arm. The original scratch repository is preserved in git history.
+A handheld project console, a searchable gallery of 11 projects, and an interactive Three.js rover. The original scratch repository is preserved in git history.
 
 ## Run
 
@@ -21,20 +21,20 @@ npm start      # production preview at http://localhost:4173
 ## Explore
 
 - Swipe the screen, pick a thumbnail, or use the D-pad or left/right arrow keys. Open the console screen for the full capture, desktop and phone views where available, and links.
-- In About, the 3D arm follows the same selection. Select the orange block or the project name to open details. Focus the canvas and use arrow keys to navigate, then Enter/Space to open details.
-- Drag to orbit, focus the arm to zoom with a mouse wheel, or use the zoom and reset buttons. Pause suspends idle motion. Reduced motion disables idle and project-change animation by default.
+- In About, the 3D rover follows the same selection. Select the rover or the project name to open details. Focus the canvas and use arrow keys to navigate, then Enter/Space to open details.
+- Drag to orbit, focus the rover to zoom with a mouse wheel, or use the zoom and reset buttons. Pause suspends idle motion. Reduced motion disables idle and project-change animation by default.
 - Browse the screenshot grid or switch to the compact index. Both work without WebGL, even if the scene import fails or the graphics context is lost.
 - Search by title, repository name, description, category, or technology. Search, category, and technology filters combine, with a visible result count.
-- Project details use a native modal dialog with Escape, mobile/browser Back, focus containment, and focus restoration. Reduced-motion preferences disable automatic rotation.
+- Project details fit the viewport without scrolling in a native dialog with Escape, mobile/browser Back, focus containment, and focus restoration. Lenis smooths wheel scrolling outside the dialog unless reduced motion is active. Touch scrolling stays native.
 - Live-project links are shown only when verified in source or deployment configuration. Private repositories show an access-required label rather than a dead source link; sign-in-required apps are labeled.
 
 ## Content and design
 
-`src/projects.ts` is a static selection, excluding this portfolio and Budget Tracker. Store desktop captures in `public/screens/<id>.webp` (16:10) and optional mobile ones in `public/screens/<id>-phone.webp` (390:844). Set `phone: true` for projects with both. Provide a short alternative text and caption for each entry.
+`src/projects.ts` starts with Sehati and Loop Lab and ends with the two games, excluding this portfolio and Budget Tracker. Store desktop captures in `public/screens/<id>.webp` (16:10) and optional mobile ones in `public/screens/<id>-phone.webp` (390:844). Set `phone: true` for projects with both. Provide a short alternative text and caption for each entry.
 
-These files are public. Use fresh sessions or local demos with sample data, never personal records or private code. The workshop capture comes from Godot's scripted playthrough; Daily Games uses a seeded puzzle. Finance Dashboard and Stock Recommendation use their actual interfaces with sample responses. Finance Bot shows sample output, Sehati its public page, and Momo Demo its README because there is no app.
+These files are public. Use fresh sessions or local demos with sample data, never personal records or private code. The workshop capture comes from Godot's scripted playthrough; Daily Games uses a seeded puzzle. Finance Dashboard and Stock Recommendation use their actual interfaces with sample responses. Finance Bot shows sample output and Sehati shows its public page.
 
-The KA-01 is an original procedural model built in `src/arm.ts`. The shoulder and elbow drive the wrist, which counter-rotates to keep the payload level. `public/robot.webp` is a transparent render of the same model with a generic KA block for loading and unsupported devices. Public Sans is bundled locally under the SIL Open Font License. The 3D renderer is lazy-loaded after a WebGL capability check and stops drawing offscreen or when motion settles.
+The four-wheel rover is a procedural model built in `src/rover.ts`. Its front display shows the project number. `public/rover.webp` is a transparent render with a blank display for loading and unsupported devices. Public Sans is bundled locally under the SIL Open Font License. The 3D renderer is lazy-loaded after a WebGL capability check and stops drawing offscreen or when motion settles.
 
 ## Deploy
 

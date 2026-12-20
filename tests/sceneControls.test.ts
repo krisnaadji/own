@@ -22,7 +22,7 @@ test('reset uses the nearest yaw equivalent in both directions',()=>{
   assert.ok(nearestYaw(Math.PI,home)>Math.PI,'cross the wrap if it is shorter');
 });
 
-test('the arm wraps around the complete catalog in both directions', () => {
+test('the rover wraps around the complete catalog in both directions', () => {
   const count = projects.length;
   assert.equal(projectIndex(0, -1, count), count - 1);
   assert.equal(projectIndex(count - 1, 1, count), 0);

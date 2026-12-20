@@ -171,10 +171,15 @@ export default function Showcase({ index, select, step, open }: Props) {
         <i />
       </div>
       <header className="site-header wrap">
-        <a className="wordmark" href="#top" aria-label="Krisna Adji home" onClick={() => select(0)}>
+        <a
+          className="wordmark"
+          href="#top"
+          aria-label="Krisna Adji Syahputra, Software Engineer, home"
+          onClick={() => select(0)}
+        >
           <img src="/favicon.svg" alt="" />
           <span>
-            Krisna Adji<small>Robotics &amp; Automation</small>
+            Krisna Adji Syahputra<small>Software Engineer</small>
           </span>
         </a>
         <nav aria-label="Main navigation">

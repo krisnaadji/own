@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { buildArm } from './arm';
-import { pickProjectObject } from './scenePicking';
+import { buildRover } from './rover';
 import { cancelsSelection, dampingFactor, nearestYaw, orbitDelta, traversalStep } from './sceneControls';
 import { createRenderLoop } from './renderLoop';
 
@@ -39,7 +38,7 @@ export default function Robot(props: Props) {
     const canvas = renderer.domElement;
     canvas.tabIndex = 0;
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', 'Interactive robot arm');
+    canvas.setAttribute('aria-label', 'Interactive mobile robot');
     canvas.setAttribute('aria-describedby', instructionsId);
     container.prepend(canvas);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -53,9 +52,9 @@ export default function Robot(props: Props) {
     const world = new THREE.Group();
     scene.add(world);
     world.rotation.set(HOME_PITCH, HOME_YAW, 0);
-    const arm = buildArm();
-    world.add(arm.root);
-    arm.root.position.y = -2.59;
+    const rover = buildRover();
+    world.add(rover.root);
+    rover.root.position.y = -2.34;
     const room = new RoomEnvironment();
     const generator = new THREE.PMREMGenerator(renderer);
     const studio = generator.fromScene(room, 0, 0.1, 100, { size: 64 });
@@ -100,8 +99,9 @@ export default function Robot(props: Props) {
       }),
     );
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(1.06, 0, 0);
-    arm.root.add(shadow);
+    shadow.position.set(0, 0, 0);
+    shadow.raycast = () => {};
+    rover.root.add(shadow);
 
     let targetX = HOME_PITCH,
       targetY = HOME_YAW,
@@ -115,12 +115,12 @@ export default function Robot(props: Props) {
         new THREE.Vector2(((x - rect.left) * 2) / rect.width - 1, 1 - ((y - rect.top) * 2) / rect.height),
         camera,
       );
-      return pickProjectObject(raycaster, arm.surfaces);
+      return raycaster.intersectObject(rover.root, true)[0]?.object;
     };
     const refreshHover = () => {
-      const overBlock = !!(hover && !drag && hit(hover.x, hover.y));
-      canvas.style.cursor = drag ? 'grabbing' : overBlock ? 'pointer' : 'grab';
-      container.classList.toggle('pointing', overBlock);
+      const overRobot = !!(hover && !drag && hit(hover.x, hover.y));
+      canvas.style.cursor = drag ? 'grabbing' : overRobot ? 'pointer' : 'grab';
+      container.classList.toggle('pointing', overRobot);
     };
     const updateDrag = (event: PointerEvent) => {
       if (!drag || drag.id !== event.pointerId) return;
@@ -265,12 +265,12 @@ export default function Robot(props: Props) {
       if (shown !== current.index) {
         if (shown !== -1) cycle = 0;
         shown = current.index;
-        arm.setProject(shown);
+        rover.setProject(shown);
       }
       const running = current.playing && !drag;
       if (running) elapsed += dt;
       cycle = current.reduced ? 1 : Math.min(1, cycle + dt / 0.68);
-      arm.update(elapsed, Math.sin(cycle * Math.PI) ** 2);
+      rover.update(elapsed, Math.sin(cycle * Math.PI) ** 2);
       renderer.render(scene, camera);
       if (!ready) {
         ready = true;
@@ -324,7 +324,7 @@ export default function Robot(props: Props) {
 
   return (
     <div className="robot-render" ref={host}>
-      <span className="block-hint" aria-hidden="true">
+      <span className="rover-hint" aria-hidden="true">
         Open project
       </span>
       <p id={instructionsId} className="sr-only">

@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from 'react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import {
   ArrowUpRight,
   ArrowDown,
@@ -146,42 +148,40 @@ function ProjectDialog({
           </button>
         </div>
         <figure className="dialog-preview">
-          <img src={screenshot(project, phone)} alt={project.alt} />
+          <div className="capture" style={{ backgroundColor: project.theme }}>
+            <img src={screenshot(project, phone)} alt={project.alt} />
+          </div>
           <figcaption>{project.caption}</figcaption>
         </figure>
         <div className="dialog-body">
           <p className="category">{project.kind}</p>
           <h2 id="dialog-title">{project.title}</h2>
           <p className="dialog-description">{project.detail}</p>
-          <div className="stack-list">
-            {project.stack.length ? (
-              project.stack.map((tech) => <span key={tech}>{tech}</span>)
-            ) : (
-              <span>README only · No application stack</span>
-            )}
-          </div>
+          <p className="stack-list">{project.stack.join(' · ')}</p>
           <div className="dialog-actions">
             {project.live && (
               <a className="action-link primary" href={project.live} target="_blank" rel="noreferrer">
-                {project.liveRequiresSignIn ? 'Open app · sign-in required' : 'Visit project'}{' '}
-                <ArrowUpRight size={18} />
+                {project.liveRequiresSignIn ? 'Sign in to visit' : 'Visit project'} <ArrowUpRight size={18} />
               </a>
             )}
             {!project.private && (
-              <a className="action-link secondary" href={repoUrl(project)} target="_blank" rel="noreferrer">
+              <a
+                className="action-link secondary"
+                aria-label="View source on GitHub"
+                href={repoUrl(project)}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <Github size={17} />
-                View source
-                <ArrowUpRight size={16} />
+                <span>Source</span>
               </a>
             )}
+            {project.private && (
+              <span className="private-note">
+                <LockKeyhole size={14} /> Private source
+              </span>
+            )}
           </div>
-          {project.private && (
-            <p className="private-note">
-              <LockKeyhole size={13} /> Private source · GitHub access required.
-            </p>
-          )}
-          {!project.live && <p className="private-note">No public live demo is linked for this project.</p>}
-          <p className="repository-name">krisnaadji / {project.repo}</p>
         </div>
       </div>
     </dialog>
@@ -209,6 +209,16 @@ export default function App() {
   const [zoom, setZoom] = useState(1);
   const [reset, setReset] = useState(0);
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    if (reduced || selected) return;
+    const scroll = new Lenis({
+      autoRaf: true,
+      lerp: 0.11,
+      stopInertiaOnNavigate: true,
+      virtualScroll: ({ event }) => !event.defaultPrevented,
+    });
+    return () => scroll.destroy();
+  }, [reduced, selected]);
   const [index, setIndex] = useState(0);
   const current = projects[index];
   const step = (direction: number) => setIndex((i) => projectIndex(i, direction, projects.length));
@@ -377,11 +387,9 @@ export default function App() {
                     </div>
                     <p>{p.description}</p>
                     <div className="card-stack">
-                      {p.stack.length ? (
-                        p.stack.slice(0, 2).map((t) => <span key={t}>{t}</span>)
-                      ) : (
-                        <span>{p.status}</span>
-                      )}
+                      {p.stack.slice(0, 2).map((t) => (
+                        <span key={t}>{t}</span>
+                      ))}
                       <ArrowUpRight size={16} />
                     </div>
                   </div>
@@ -401,11 +409,11 @@ export default function App() {
         </section>
         <section className="about-section wrap" id="about" aria-labelledby="about-title">
           <div className="about-copy">
-            <h2 id="about-title">Krisna Adji</h2>
-            <p>I’m Krisna Adji Syahputra. I work in robotics and automation.</p>
+            <h2 id="about-title">Krisna Adji Syahputra</h2>
+            <p>Software Engineer</p>
             <p>
-              In Loop Lab, you can tune a controller and watch a drone hover or a robot follow a line. Here,
-              you can rotate the arm and pick a project by its number.
+              I build software for everyday tasks and explore robotics through interactive simulations like
+              Loop Lab.
             </p>
             <a
               className="action-link primary"
@@ -417,14 +425,14 @@ export default function App() {
               GitHub <ArrowUpRight size={18} />
             </a>
           </div>
-          <div className="arm">
+          <div className="rover">
             <div className="stage" ref={stage}>
               {!sceneReady && (
                 <img
                   className="poster"
                   loading="lazy"
-                  src="/robot.webp"
-                  alt="White industrial robot arm gripping an orange project block"
+                  src="/rover.webp"
+                  alt="A white four-wheeled rover with a digital face and orange wheel hubs"
                 />
               )}
               {loadScene && !sceneFailed && (
@@ -457,7 +465,7 @@ export default function App() {
                   <span className="serial">
                     {number(index + 1)} <span>/ {projects.length}</span>
                   </span>
-                  <button className="block-name" onClick={(e) => openProject(current, e.currentTarget)}>
+                  <button className="rover-project" onClick={(e) => openProject(current, e.currentTarget)}>
                     <span key={index}>{current.title}</span>
                     <ArrowUpRight size={18} />
                   </button>
@@ -467,11 +475,11 @@ export default function App() {
                 <div className="scene-controls">
                   <span className="hint">
                     <Rotate3D size={19} />
-                    Drag to rotate
+                    Drag to rotate · Tap to open
                   </span>
                   <button
                     className="icon-button"
-                    aria-label={playing ? 'Pause arm' : 'Animate arm'}
+                    aria-label={playing ? 'Pause rover' : 'Animate rover'}
                     onClick={() => setPlaying(!playing)}
                   >
                     {playing ? <Pause /> : <Play />}
@@ -506,7 +514,7 @@ export default function App() {
               )}
               {loadScene && !sceneFailed && !sceneReady && (
                 <span className="fallback" role="status">
-                  Loading 3D arm…
+                  Loading 3D rover…
                 </span>
               )}
               {sceneFailed && (
