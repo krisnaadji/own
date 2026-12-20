@@ -215,7 +215,9 @@ export default function App() {
       autoRaf: true,
       lerp: 0.11,
       stopInertiaOnNavigate: true,
-      virtualScroll: ({ event }) => !event.defaultPrevented,
+      virtualScroll: ({ event, deltaX, deltaY }) =>
+        !event.defaultPrevented &&
+        !(event instanceof WheelEvent && (event.shiftKey || Math.abs(deltaX) > Math.abs(deltaY))),
     });
     return () => scroll.destroy();
   }, [reduced, selected]);
