@@ -10,6 +10,7 @@ import {
   Grid2x2,
 } from 'lucide-react';
 import { projects, screenshot, type Project } from './projects';
+import { projectIndex } from './sceneControls';
 import './showcase.css';
 
 type Props = {
@@ -136,11 +137,20 @@ export default function Showcase({ index, select, step, open }: Props) {
         return;
       if (stage.current!.getBoundingClientRect().bottom < window.innerHeight / 2) return;
       e.preventDefault();
-      step(e.key === 'ArrowRight' ? 1 : -1);
+      const direction = e.key === 'ArrowRight' ? 1 : -1;
+      const frames = strip.current!;
+      if (frames.contains(document.activeElement)) {
+        const focused = Array.from(frames.children).indexOf(document.activeElement!);
+        const next = projectIndex(focused, direction, projects.length);
+        (frames.children[next] as HTMLButtonElement).focus();
+        select(next);
+      } else {
+        step(direction);
+      }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step]);
+  }, [select, step]);
 
   return (
     <section
