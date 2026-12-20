@@ -43,6 +43,14 @@ test('orbit starts beyond the drag threshold and keeps tracking small deltas onc
   assert.deepEqual(orbitDelta(1,1,true),{pitch:.004,yaw:.008});
 });
 
+test('vertical touch pans do not start an orbit before the browser takes over', () => {
+  assert.equal(orbitDelta(1, 14, false, 'touch'), undefined);
+  assert.equal(orbitDelta(0, -12, false, 'touch'), undefined);
+  assert.deepEqual(orbitDelta(10, 1, false, 'touch'), { pitch: .004, yaw: .08 });
+  assert.deepEqual(orbitDelta(0, 10, true, 'touch'), { pitch: .04, yaw: 0 });
+  assert.deepEqual(orbitDelta(0, 10, false, 'mouse'), { pitch: .04, yaw: 0 });
+});
+
 test('a small movement cancels selection without starting orbit',()=>{
   assert.equal(cancelsSelection(3,0,false),false);
   const canceled=cancelsSelection(4.5,0,false);

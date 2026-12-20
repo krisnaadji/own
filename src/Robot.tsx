@@ -127,7 +127,7 @@ export default function Robot(props: Props) {
       const dx = event.clientX - drag.x,
         dy = event.clientY - drag.y;
       drag.selectionCanceled = cancelsSelection(dx, dy, drag.selectionCanceled);
-      const delta = orbitDelta(dx, dy, drag.moved);
+      const delta = orbitDelta(dx, dy, drag.moved, event.pointerType);
       if (!delta) return;
       drag.moved = true;
       drag.x = event.clientX;
@@ -323,7 +323,7 @@ export default function Robot(props: Props) {
   useEffect(() => wake.current(), [props.playing, props.zoom, props.reset, props.index, props.reduced]);
 
   return (
-    <div className="robot-render" ref={host}>
+    <div className="robot-render" ref={host} data-lenis-prevent-touch>
       <span className="rover-hint" aria-hidden="true">
         Open project
       </span>
