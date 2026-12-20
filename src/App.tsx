@@ -142,6 +142,14 @@ function ProjectDialog({
             >
               <Maximize2 />
             </a>
+            <details className="compact-details">
+              <summary>Details</summary>
+              <div>
+                <p>{project.detail}</p>
+                <p>{project.stack.join(' · ')}</p>
+                <p>{project.caption}</p>
+              </div>
+            </details>
           </div>
           <button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}>
             <X size={21} />
