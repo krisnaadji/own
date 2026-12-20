@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projects, categories, technologies, filterProjects, repoUrl, screenshot } from '../src/projects.ts';
 
-test('catalog includes the 11 selected repositories exactly once', () => {
+test('catalog includes the 12 selected repositories exactly once', () => {
   const expected = [
     'StockRecommendation',
     'bengkel-warisan',
@@ -14,11 +14,12 @@ test('catalog includes the 11 selected repositories exactly once', () => {
     'finance-bot',
     'finance-dashboard',
     'gold-tracker',
+    'own',
     'price-drop-hunter',
     'vehicle-tax-service-log',
   ];
   assert.deepEqual(projects.map((p) => p.repo).sort(), expected.sort());
-  assert.equal(new Set(projects.map((p) => p.id)).size, 11);
+  assert.equal(new Set(projects.map((p) => p.id)).size, expected.length);
 });
 test('lead with Sehati and Loop Lab, then end with the two games', () => {
   const ids = projects.map((p) => p.id);
@@ -39,7 +40,7 @@ test('search matches repository names, technology, multiple words, and ignores c
     filterProjects('immunizations', 'Everyday tools').map((p) => p.id),
     ['sehati'],
   );
-  assert.equal(filterProjects('   ', 'All projects').length, 11);
+  assert.equal(filterProjects('   ', 'All projects').length, projects.length);
   assert.equal(filterProjects('not-a-real-project', 'All projects').length, 0);
 });
 test('search finds each project by its displayed label', () => {
@@ -102,6 +103,15 @@ test('audited deployments and implementation status remain accurate', () => {
     'D1',
   ]);
   assert.equal(projects.find((p) => p.id === 'dashboard')?.liveRequiresSignIn, true);
+});
+test('the portfolio links to its own source and stock research uses the React workspace', () => {
+  const [portfolio] = filterProjects('portfolio', 'Play & explore', 'Three.js');
+  assert.equal(repoUrl(portfolio), 'https://github.com/krisnaadji/own');
+  assert.equal(portfolio.private, false);
+  const [stocks] = filterProjects('stock', 'Finance', 'React');
+  assert.equal(stocks.repo, 'StockRecommendation');
+  assert.deepEqual(stocks.screens.map((screen) => screen.id), ['stocks', 'stocks-source']);
+  assert.equal(stocks.phone, true);
 });
 test('source links stay on the owner account and known demo links use HTTPS', () => {
   for (const project of projects) {

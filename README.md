@@ -1,6 +1,6 @@
 # Krisna Adji Syahputra, Software Engineer
 
-A handheld project console, a searchable gallery of 11 projects, and an interactive Three.js rover. The original scratch repository is preserved in git history.
+A handheld project console, a searchable gallery of 12 projects, and an interactive Three.js rover. The original scratch repository is preserved in git history.
 
 ## Run
 
@@ -32,7 +32,7 @@ npm start      # production preview at http://localhost:4173
 
 `src/projects.ts` starts with Sehati and Loop Lab and ends with the two games, excluding this portfolio and Budget Tracker. Each project's ordered `screens` list includes a unique ID, alternative text and caption per view. The first screen uses the project ID and doubles as the cover. Store desktop captures in `public/screens/<id>.webp` (16:10). For projects with `phone: true`, include `public/screens/<id>-phone.webp` (390:844) for every screen.
 
-These files are public. Use fresh sessions or local demos with sample data, never personal records or private code. The workshop captures come from Godot's scripted playthrough; Daily Games uses a seeded puzzle. Finance Dashboard, Stock Recommendation and Sehati use their actual interfaces with sample responses. Sehati also shows its public landing page. Finance Bot shows sample output and a help excerpt.
+These files are public. Use fresh sessions or local demos with sample data, never personal records or private code. The workshop captures come from Godot's scripted playthrough; Daily Games uses a seeded puzzle. Finance Dashboard and Sehati use their actual interfaces with sample responses. Stock Recommendation shows the React research desk and source drawer with its synthetic test case. Sehati also shows its public landing page. Finance Bot shows sample output and a help excerpt.
 
 The four-wheel rover is a procedural model built in `src/rover.ts`. Its front display shows the project number. `public/rover.webp` is a transparent render with a blank display for loading and unsupported devices. Public Sans is bundled locally under the SIL Open Font License. The 3D renderer is lazy-loaded after a WebGL capability check and stops drawing offscreen or when motion settles.
 
