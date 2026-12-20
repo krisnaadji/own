@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projects } from '../src/projects.ts';
 import { adjustZoom, cancelsSelection, projectIndex, dampingFactor, MAX_ZOOM, MIN_ZOOM, nearestYaw, orbitDelta, traversalStep } from '../src/sceneControls.ts';
 
 test('orbit and zoom damping settle equally over the same elapsed time',()=>{
@@ -21,10 +22,11 @@ test('reset uses the nearest yaw equivalent in both directions',()=>{
   assert.ok(nearestYaw(Math.PI,home)>Math.PI,'cross the wrap if it is shorter');
 });
 
-test('the arm wraps around the complete catalog in both directions', () => {
-  assert.equal(projectIndex(0, -1, 14), 13);
-  assert.equal(projectIndex(13, 1, 14), 0);
-  assert.equal(projectIndex(3, 1, 14), 4);
+test('the rover wraps around the complete catalog in both directions', () => {
+  const count = projects.length;
+  assert.equal(projectIndex(0, -1, count), count - 1);
+  assert.equal(projectIndex(count - 1, 1, count), 0);
+  assert.equal(projectIndex(3, 1, count), 4);
 });
 
 test('wheel increments and button steps share exact zoom limits',()=>{
@@ -39,6 +41,14 @@ test('orbit starts beyond the drag threshold and keeps tracking small deltas onc
   assert.equal(orbitDelta(3,4,false),undefined);
   assert.deepEqual(orbitDelta(6,0,false),{pitch:0,yaw:.048});
   assert.deepEqual(orbitDelta(1,1,true),{pitch:.004,yaw:.008});
+});
+
+test('vertical touch pans do not start an orbit before the browser takes over', () => {
+  assert.equal(orbitDelta(1, 14, false, 'touch'), undefined);
+  assert.equal(orbitDelta(0, -12, false, 'touch'), undefined);
+  assert.deepEqual(orbitDelta(10, 1, false, 'touch'), { pitch: .004, yaw: .08 });
+  assert.deepEqual(orbitDelta(0, 10, true, 'touch'), { pitch: .04, yaw: 0 });
+  assert.deepEqual(orbitDelta(0, 10, false, 'mouse'), { pitch: .04, yaw: 0 });
 });
 
 test('a small movement cancels selection without starting orbit',()=>{

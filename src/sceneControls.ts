@@ -31,7 +31,8 @@ export function cancelsSelection(dx: number, dy: number, alreadyCanceled: boolea
   return alreadyCanceled || Math.hypot(dx, dy) > 3;
 }
 
-export function orbitDelta(dx: number, dy: number, moved: boolean) {
+export function orbitDelta(dx: number, dy: number, moved: boolean, pointerType = 'mouse') {
+  if (!moved && pointerType === 'touch' && Math.abs(dy) >= Math.abs(dx)) return;
   if (!moved && Math.hypot(dx, dy) <= 5) return;
   return { pitch: dy * .004, yaw: dx * .008 };
 }

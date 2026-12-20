@@ -1,7 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, Component, type ReactNode } from 'react';
+import { enableSmoothScroll } from './scroll';
+import 'lenis/dist/lenis.css';
 import {
   ArrowUpRight,
   ArrowDown,
+  Smartphone,
+  Monitor,
+  Maximize2,
   ArrowUp,
   ArrowLeft,
   ArrowRight,
@@ -24,17 +29,17 @@ import {
   technologies,
   filterProjects,
   repoUrl,
+  screenshot,
   type Filter,
   type Project,
 } from './projects';
-import ProjectArt from './ProjectArt';
+import Showcase from './Showcase';
 import { createProjectDialogHistory } from './projectDialogHistory';
 import { shouldDismissBackdrop } from './dialogDismissal';
 import { adjustZoom, projectIndex, MAX_ZOOM, MIN_ZOOM } from './sceneControls';
 import { supportsWebGL } from './webgl';
 
 const Robot = lazy(() => import('./Robot'));
-const webglAvailable = supportsWebGL();
 const number = (n: number) => String(n).padStart(2, '0');
 
 class SceneBoundary extends Component<
@@ -63,6 +68,15 @@ function ProjectDialog({
   trigger: HTMLElement | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [phone, setPhone] = useState(false);
+  const [index, setIndex] = useState(0);
+  const screen = project.screens[index];
+  const count = project.screens.length;
+  const step = useCallback(
+    (direction: number) => setIndex((current) => projectIndex(current, direction, count)),
+    [count],
+  );
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const openedAt = useRef(Infinity);
   useEffect(() => {
     const element = dialog.current!;
@@ -87,6 +101,19 @@ function ProjectDialog({
       }
     };
   }, [trigger]);
+  useEffect(() => {
+    // Hiding a focused control at a breakpoint can return focus to the body.
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.stopPropagation();
+      if (event.defaultPrevented || event.isComposing) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [step]);
   return (
     <dialog
       ref={dialog}
@@ -105,52 +132,138 @@ function ProjectDialog({
     >
       <div className="dialog-content">
         <div className="dialog-header">
+          <div className="screen-tools">
+            {project.phone && (
+              <>
+                <button
+                  className="icon-button"
+                  aria-label="Desktop view"
+                  aria-pressed={!phone}
+                  onClick={() => setPhone(false)}
+                >
+                  <Monitor />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label="Mobile view"
+                  aria-pressed={phone}
+                  onClick={() => setPhone(true)}
+                >
+                  <Smartphone />
+                </button>
+                <button
+                  className="icon-button device-toggle"
+                  aria-label={phone ? 'Desktop view' : 'Mobile view'}
+                  onClick={() => setPhone(!phone)}
+                >
+                  {phone ? <Monitor /> : <Smartphone />}
+                </button>
+              </>
+            )}
+            <a
+              className="icon-button"
+              aria-label="Full size screenshot in a new tab"
+              title="Full size screenshot"
+              href={screenshot(project, phone, index)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Maximize2 />
+            </a>
+            <details className="compact-details">
+              <summary>Details</summary>
+              <div>
+                <p>{project.detail}</p>
+                <p>{project.stack.join(' · ')}</p>
+                <p>{screen.caption}</p>
+              </div>
+            </details>
+          </div>
+          <div className="gallery-nav" role="group" aria-label="Screenshots">
+            <button className="icon-button" aria-label="Previous screenshot" onClick={() => step(-1)}>
+              <ArrowLeft />
+            </button>
+            <span aria-live="polite" aria-atomic="true">
+              {index + 1} / {count}
+              <span className="sr-only">: {screen.caption}</span>
+            </span>
+            <button className="icon-button" aria-label="Next screenshot" onClick={() => step(1)}>
+              <ArrowRight />
+            </button>
+          </div>
           <button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}>
             <X size={21} />
           </button>
         </div>
-        <div className={`dialog-art palette-${project.art}`}>
-          <ProjectArt type={project.art} />
-          <span>Project illustration</span>
-        </div>
+        <figure className="dialog-preview">
+          <div
+            className="capture"
+            style={{ backgroundColor: project.theme }}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              swipe.current = { x: event.clientX, y: event.clientY };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (!event.isPrimary || !swipe.current) return;
+              const dx = event.clientX - swipe.current.x;
+              const atEdge = (index === 0 && dx > 0) || (index === count - 1 && dx < 0);
+              event.currentTarget.style.setProperty('--drag', (atEdge ? dx * 0.15 : dx) + 'px');
+            }}
+            onPointerUp={(event) => {
+              if (!event.isPrimary || !swipe.current) return;
+              const dx = event.clientX - swipe.current.x;
+              const dy = event.clientY - swipe.current.y;
+              if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+            }}
+            onLostPointerCapture={(event) => {
+              if (!event.isPrimary) return;
+              swipe.current = null;
+              event.currentTarget.style.removeProperty('--drag');
+            }}
+          >
+            <div
+              className="capture-track"
+              style={{ transform: `translateX(calc(${-100 * index}% + var(--drag, 0px)))` }}
+            >
+              {project.screens.map((item, i) => (
+                <div key={item.id} aria-hidden={i !== index}>
+                  <img src={screenshot(project, phone, i)} alt={item.alt} draggable={false} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <figcaption>{screen.caption}</figcaption>
+        </figure>
         <div className="dialog-body">
-          <p className="category">{project.category}</p>
+          <p className="category">{project.kind}</p>
           <h2 id="dialog-title">{project.title}</h2>
           <p className="dialog-description">{project.detail}</p>
-          <div className="stack-list">
-            {project.stack.length ? (
-              project.stack.map((tech) => <span key={tech}>{tech}</span>)
-            ) : (
-              <span>README only · No application stack</span>
-            )}
-          </div>
+          <p className="stack-list">{project.stack.join(' · ')}</p>
           <div className="dialog-actions">
             {project.live && (
               <a className="action-link primary" href={project.live} target="_blank" rel="noreferrer">
-                {project.liveRequiresSignIn ? 'Open app · sign-in required' : 'Visit project'}{' '}
-                <ArrowUpRight size={18} />
+                {project.liveRequiresSignIn ? 'Sign in to visit' : 'Visit project'} <ArrowUpRight size={18} />
               </a>
             )}
             {!project.private && (
               <a
                 className="action-link secondary"
-                href={project.source ?? repoUrl(project)}
+                aria-label="View source on GitHub"
+                href={repoUrl(project)}
                 target="_blank"
                 rel="noreferrer"
               >
                 <Github size={17} />
-                {project.source ? 'View portfolio source' : 'View source'}
-                <ArrowUpRight size={16} />
+                <span>Source</span>
               </a>
             )}
+            {project.private && (
+              <span className="private-note">
+                <LockKeyhole size={14} /> Private source
+              </span>
+            )}
           </div>
-          {project.private && (
-            <p className="private-note">
-              <LockKeyhole size={13} /> Private source · GitHub access required.
-            </p>
-          )}
-          {!project.live && <p className="private-note">No public live demo is linked for this project.</p>}
-          <p className="repository-name">krisnaadji / {project.repo}</p>
         </div>
       </div>
     </dialog>
@@ -178,12 +291,31 @@ export default function App() {
   const [zoom, setZoom] = useState(1);
   const [reset, setReset] = useState(0);
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    if (reduced || selected) return;
+    return enableSmoothScroll();
+  }, [reduced, selected]);
   const [index, setIndex] = useState(0);
   const current = projects[index];
   const step = (direction: number) => setIndex((i) => projectIndex(i, direction, projects.length));
-  const [grid, setGrid] = useState(false);
-  const [sceneFailed, setSceneFailed] = useState(!webglAvailable);
+  const [grid, setGrid] = useState(true);
+  const stage = useRef<HTMLDivElement>(null);
+  const [loadScene, setLoadScene] = useState(false);
+  const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        if (supportsWebGL()) setLoadScene(true);
+        else setSceneFailed(true);
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(stage.current!);
+    return () => observer.disconnect();
+  }, []);
   const changeZoom = (amount: number) => setZoom((current) => adjustZoom(current, amount));
   const searchInput = useRef<HTMLInputElement>(null);
   const sceneAvailability = (available: boolean) => {
@@ -201,6 +333,13 @@ export default function App() {
     setTechnology('');
     clearSearch();
   };
+  useEffect(() => {
+    // A direct fragment link may resolve before React has mounted its target.
+    const section = window.location.hash.slice(1);
+    if (section === 'projects' || section === 'about') {
+      document.getElementById(section)?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, []);
   useEffect(() => {
     dialogHistory.sync();
     window.addEventListener('popstate', dialogHistory.sync);
@@ -221,151 +360,14 @@ export default function App() {
       <a className="skip-link" href="#projects">
         Skip to projects
       </a>
-      <header className="site-header wrap" id="top">
-        <a className="wordmark" href="#top" aria-label="Krisna Adji home">
-          <img src="/favicon.svg" width="54" height="36" alt="" />
-        </a>
-        <nav aria-label="Main navigation">
-          <a href="#top">Overview</a>
-          <a href="#projects">
-            Projects<sup>{projects.length}</sup>
-          </a>
-          <a href="#about">About</a>
-        </nav>
-        <a href="https://github.com/krisnaadji" target="_blank" rel="noreferrer" className="github-nav">
-          <Github size={17} />
-          GitHub <ArrowUpRight size={16} />
-        </a>
-      </header>
       <main>
-        <section className="hero wrap" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <h1 id="hero-title">
-              Krisna <br />
-              Adji<span>.</span>
-            </h1>
-            <p className="discipline">
-              <i aria-hidden="true" /> Robotics &amp; Automation
-            </p>
-            <p className="intro">
-              I build control simulations and software tools for the workshop and everyday life.
-            </p>
-            <a className="action-link primary" href="#projects">
-              Explore projects <ArrowDown size={19} />
-            </a>
-          </div>
-          <div className="stage">
-            <div className="drawing" aria-hidden="true">
-              <div className="dial">
-                <i />
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className="figure">
-                KA-01 <span>/</span> 3D
-              </div>
-              <span className="cross" />
-              <span className="cross" />
-              <span className="cross" />
-            </div>
-            {!sceneReady && (
-              <img
-                className="poster"
-                src="/robot.webp"
-                alt="White industrial robot arm gripping an orange project block"
-              />
-            )}
-            {!sceneFailed && (
-              <SceneBoundary onUnavailable={() => sceneAvailability(false)}>
-                <Suspense fallback={null}>
-                  <Robot
-                    index={index}
-                    reduced={reduced}
-                    playing={playing && !selected}
-                    zoom={zoom}
-                    reset={reset}
-                    onZoom={changeZoom}
-                    onSelect={(element) => openProject(current, element)}
-                    onStep={step}
-                    onAvailability={sceneAvailability}
-                  />
-                </Suspense>
-              </SceneBoundary>
-            )}
-          </div>
-          <div className="deck">
-            <div className="picker">
-              <button className="icon-button" aria-label="Previous project" onClick={() => step(-1)}>
-                <ArrowLeft />
-              </button>
-              <button className="icon-button" aria-label="Next project" onClick={() => step(1)}>
-                <ArrowRight />
-              </button>
-              <div className="readout" aria-live="polite" aria-atomic="true">
-                <span className="serial">
-                  {number(index + 1)} <span>/ {projects.length}</span>
-                </span>
-                <button className="project-name" onClick={(e) => openProject(current, e.currentTarget)}>
-                  <span key={index}>{current.title}</span>
-                  <ArrowUpRight size={18} />
-                </button>
-              </div>
-            </div>
-            {sceneReady && (
-              <div className="scene-controls">
-                <span className="hint">
-                  <Rotate3D size={19} />
-                  Drag to rotate
-                </span>
-                <button
-                  className="icon-button"
-                  aria-label={playing ? 'Pause arm' : 'Animate arm'}
-                  onClick={() => setPlaying(!playing)}
-                >
-                  {playing ? <Pause /> : <Play />}
-                </button>
-                <button
-                  className="icon-button"
-                  aria-label="Zoom out"
-                  disabled={zoom <= MIN_ZOOM}
-                  onClick={() => changeZoom(-0.1)}
-                >
-                  <Minus />
-                </button>
-                <button
-                  className="icon-button"
-                  aria-label="Zoom in"
-                  disabled={zoom >= MAX_ZOOM}
-                  onClick={() => changeZoom(0.1)}
-                >
-                  <Plus />
-                </button>
-                <button
-                  className="icon-button"
-                  aria-label="Reset view"
-                  onClick={() => {
-                    setZoom(1);
-                    setReset((r) => r + 1);
-                  }}
-                >
-                  <RotateCcw />
-                </button>
-              </div>
-            )}
-            {!sceneFailed && !sceneReady && (
-              <span className="fallback" role="status">
-                Loading 3D arm…
-              </span>
-            )}
-            {sceneFailed && (
-              <a className="fallback" href="#projects">
-                3D unavailable. Browse the project index <ArrowDown size={16} />
-              </a>
-            )}
-          </div>
-        </section>
-        <section className="projects-section wrap" id="projects" aria-labelledby="projects-title">
+        <Showcase index={index} select={setIndex} step={step} open={openProject} />
+        <section
+          className="projects-section wrap"
+          id="projects"
+          tabIndex={-1}
+          aria-labelledby="projects-title"
+        >
           <div className="section-heading">
             <h2 id="projects-title">
               Projects<sup>{projects.length}</sup>
@@ -452,26 +454,23 @@ export default function App() {
                   onClick={(e) => openProject(p, e.currentTarget)}
                   aria-label={`Explore ${p.title}`}
                 >
-                  <div className={`project-preview palette-${p.art}`}>
-                    <ProjectArt type={p.art} />
-                    <span className="preview-category">{p.category}</span>
-                    <span className="preview-open">
-                      <ArrowUpRight size={20} />
-                    </span>
+                  <div className="project-preview" style={{ backgroundColor: p.theme }}>
+                    <img loading="lazy" className="wide" src={screenshot(p)} alt={p.screens[0].alt} />
+                    {p.phone && grid && (
+                      <img loading="lazy" className="phone" src={screenshot(p, true)} alt="" />
+                    )}
                   </div>
                   <div className="project-card-info">
                     <span className="project-number">{number(projects.indexOf(p) + 1)}</span>
                     <div className="card-title-row">
                       <h3>{p.title}</h3>
-                      <span>{p.category}</span>
+                      <span>{p.kind}</span>
                     </div>
                     <p>{p.description}</p>
                     <div className="card-stack">
-                      {p.stack.length ? (
-                        p.stack.slice(0, 2).map((t) => <span key={t}>{t}</span>)
-                      ) : (
-                        <span>{p.status}</span>
-                      )}
+                      {p.stack.slice(0, 2).map((t) => (
+                        <span key={t}>{t}</span>
+                      ))}
                       <ArrowUpRight size={16} />
                     </div>
                   </div>
@@ -489,21 +488,122 @@ export default function App() {
             </div>
           )}
         </section>
-        <section className="about-section wrap" id="about" aria-labelledby="about-title">
-          <h2 id="about-title">About</h2>
-          <div>
-            <p>I’m Krisna Adji Syahputra. I work in robotics and automation.</p>
+        <section className="about-section wrap" id="about" tabIndex={-1} aria-labelledby="about-title">
+          <div className="about-copy">
+            <h2 id="about-title">Krisna Adji Syahputra</h2>
+            <p>Software Engineer</p>
             <p>
-              Loop Lab brings that work into the browser. You can tune a controller and watch a drone hover, a
-              robot follow a line, or a pendulum balance. My other projects range from Indonesian tax tools to
-              a garage simulator.
+              I build software for everyday tasks and explore robotics through interactive simulations like
+              Loop Lab.
             </p>
-            <button
+            <a
               className="action-link primary"
-              onClick={(e) => openProject(projects[0], e.currentTarget)}
+              href="https://github.com/krisnaadji"
+              target="_blank"
+              rel="noreferrer"
             >
-              Explore Loop Lab <ArrowUpRight size={18} />
-            </button>
+              <Github size={19} />
+              GitHub <ArrowUpRight size={18} />
+            </a>
+          </div>
+          <div className="rover">
+            <div className="stage" ref={stage}>
+              {!sceneReady && (
+                <img
+                  className="poster"
+                  loading="lazy"
+                  src="/rover.webp"
+                  alt="A white four-wheeled rover with a digital face and orange wheel hubs"
+                />
+              )}
+              {loadScene && !sceneFailed && (
+                <SceneBoundary onUnavailable={() => sceneAvailability(false)}>
+                  <Suspense fallback={null}>
+                    <Robot
+                      index={index}
+                      reduced={reduced}
+                      playing={playing && !selected}
+                      zoom={zoom}
+                      reset={reset}
+                      onZoom={changeZoom}
+                      onSelect={(element) => openProject(current, element)}
+                      onStep={step}
+                      onAvailability={sceneAvailability}
+                    />
+                  </Suspense>
+                </SceneBoundary>
+              )}
+            </div>
+            <div className="deck">
+              <div className="picker">
+                <button className="icon-button" aria-label="Previous project" onClick={() => step(-1)}>
+                  <ArrowLeft />
+                </button>
+                <button className="icon-button" aria-label="Next project" onClick={() => step(1)}>
+                  <ArrowRight />
+                </button>
+                <div className="readout" aria-live="polite" aria-atomic="true">
+                  <span className="serial">
+                    {number(index + 1)} <span>/ {projects.length}</span>
+                  </span>
+                  <button className="rover-project" onClick={(e) => openProject(current, e.currentTarget)}>
+                    <span key={index}>{current.title}</span>
+                    <ArrowUpRight size={18} />
+                  </button>
+                </div>
+              </div>
+              {sceneReady && (
+                <div className="scene-controls">
+                  <span className="hint">
+                    <Rotate3D size={19} />
+                    Drag to rotate · Tap to open
+                  </span>
+                  <button
+                    className="icon-button"
+                    aria-label={playing ? 'Pause rover' : 'Animate rover'}
+                    onClick={() => setPlaying(!playing)}
+                  >
+                    {playing ? <Pause /> : <Play />}
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label="Zoom out"
+                    disabled={zoom <= MIN_ZOOM}
+                    onClick={() => changeZoom(-0.1)}
+                  >
+                    <Minus />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label="Zoom in"
+                    disabled={zoom >= MAX_ZOOM}
+                    onClick={() => changeZoom(0.1)}
+                  >
+                    <Plus />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label="Reset view"
+                    onClick={() => {
+                      setZoom(1);
+                      setReset((r) => r + 1);
+                    }}
+                  >
+                    <RotateCcw />
+                  </button>
+                </div>
+              )}
+              {loadScene && !sceneFailed && !sceneReady && (
+                <span className="fallback" role="status">
+                  Loading 3D rover…
+                </span>
+              )}
+              {sceneFailed && (
+                <a className="fallback" href="#projects">
+                  3D unavailable. Browse the project index <ArrowDown size={16} />
+                </a>
+              )}
+            </div>
           </div>
         </section>
       </main>
@@ -515,6 +615,7 @@ export default function App() {
       </footer>
       {selected && (
         <ProjectDialog
+          key={selected.id}
           project={selected}
           onClose={dialogHistory.close}
           trigger={dialogTrigger.current?.projectId === selected.id ? dialogTrigger.current.element : null}
