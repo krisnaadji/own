@@ -85,7 +85,7 @@ function Console({ index, open, step }: Pick<Props, 'index' | 'open' | 'step'>) 
             <img
               key={project.id}
               src={screenshot(project)}
-              alt={project.alt}
+              alt={project.screens[0].alt}
               draggable={false}
               fetchPriority="high"
             />

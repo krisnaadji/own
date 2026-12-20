@@ -10,8 +10,7 @@ export type Project = {
   private: boolean;
   theme: string;
   kind: string;
-  alt: string;
-  caption: string;
+  screens: { id: string; alt: string; caption: string }[];
   phone?: boolean;
   live?: string;
   liveRequiresSignIn?: boolean;
@@ -31,8 +30,23 @@ export const projects: Project[] = [
     private: true,
     theme: '#145398',
     kind: 'Family health',
-    alt: 'The Sehati public landing page introducing shared family health records.',
-    caption: 'Public landing page',
+    screens: [
+      {
+        id: 'sehati',
+        alt: 'Sehati’s family dashboard showing a sample household’s upcoming visits and health timeline.',
+        caption: 'Family dashboard with sample data',
+      },
+      {
+        id: 'sehati-growth',
+        alt: 'A child’s sample weight history plotted against the WHO growth bands.',
+        caption: 'Growth chart with sample readings',
+      },
+      {
+        id: 'sehati-landing',
+        alt: 'The Sehati public landing page introducing shared family health records.',
+        caption: 'Public landing page',
+      },
+    ],
     phone: true,
     live: 'https://sehati.adji-kontak.workers.dev/',
     liveRequiresSignIn: true,
@@ -49,8 +63,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#006554',
     kind: 'Control systems',
-    alt: 'Loop Lab running a drone simulation with tuning controls and a response plot.',
-    caption: 'Hovering drone simulation',
+    screens: [
+      {
+        id: 'loop',
+        alt: 'Loop Lab running a drone simulation with tuning controls and a response plot.',
+        caption: 'Hovering drone simulation',
+      },
+      {
+        id: 'loop-line',
+        alt: 'A simulated robot following a curved path with its tracking error plotted over time.',
+        caption: 'Line follower simulation',
+      },
+    ],
     phone: true,
     live: 'https://loop-lab-8tc.pages.dev/',
   },
@@ -66,8 +90,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#2d5a9a',
     kind: 'Vehicle log',
-    alt: 'Garasi showing a blue Honda Brio, its odometer and the next service interval.',
-    caption: 'Vehicle overview with sample data',
+    screens: [
+      {
+        id: 'garasi',
+        alt: 'Garasi showing a blue Honda Brio, its odometer and the next service interval.',
+        caption: 'Vehicle overview with sample data',
+      },
+      {
+        id: 'garasi-calendar',
+        alt: 'Garasi’s calendar with the upcoming vehicle tax deadline for a sample car.',
+        caption: 'Service and tax calendar',
+      },
+    ],
     phone: true,
     live: 'https://vehicle-tax-service-log.pages.dev/',
   },
@@ -83,8 +117,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#ac3f16',
     kind: 'Shopping assistant',
-    alt: 'Price Drop Hunter showing the price history of a pair of wireless headphones.',
-    caption: 'Example watchlist',
+    screens: [
+      {
+        id: 'hunter',
+        alt: 'Price Drop Hunter showing the price history of a pair of wireless headphones.',
+        caption: 'Example watchlist',
+      },
+      {
+        id: 'hunter-product',
+        alt: 'The product form for a store link, current price and target price.',
+        caption: 'Add a price alert',
+      },
+    ],
     phone: true,
     live: 'https://price-drop-hunter.pages.dev/',
   },
@@ -100,8 +144,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#79501b',
     kind: 'Personal finance',
-    alt: 'Gold Tracker showing the resale value and returns of a demo portfolio.',
-    caption: 'Demo portfolio with sample prices',
+    screens: [
+      {
+        id: 'gold',
+        alt: 'Gold Tracker showing the resale value and returns of a demo portfolio.',
+        caption: 'Demo portfolio with sample prices',
+      },
+      {
+        id: 'gold-holdings',
+        alt: 'The demo gold inventory lists purchase weights, buyback values and transaction history.',
+        caption: 'Sample holdings and purchase history',
+      },
+    ],
     phone: true,
     live: 'https://gold-tracker.adji-kontak.workers.dev',
   },
@@ -117,8 +171,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#344942',
     kind: 'Freelance taxes',
-    alt: 'Rapi’s annual filing summary with sample income and expenses.',
-    caption: 'SPT overview with sample data',
+    screens: [
+      {
+        id: 'rapi',
+        alt: 'Rapi’s annual filing summary with sample income and expenses.',
+        caption: 'SPT overview with sample data',
+      },
+      {
+        id: 'rapi-transactions',
+        alt: 'Rapi’s transaction list with example freelance income and withheld taxes.',
+        caption: 'Sample income and transactions',
+      },
+    ],
     phone: true,
     live: 'https://coretax-helper.pages.dev/',
   },
@@ -134,8 +198,18 @@ export const projects: Project[] = [
     private: false,
     theme: '#4e413a',
     kind: 'Personal finance',
-    alt: 'Finance Dashboard’s monthly balance, earnings, spending and comparison chart.',
-    caption: 'Monthly dashboard with sample transactions',
+    screens: [
+      {
+        id: 'dashboard',
+        alt: 'Finance Dashboard’s monthly balance, earnings, spending and comparison chart.',
+        caption: 'Monthly dashboard with sample transactions',
+      },
+      {
+        id: 'dashboard-entry',
+        alt: 'The expense entry form with amount, date, category and description.',
+        caption: 'New transaction form',
+      },
+    ],
     phone: true,
     live: 'https://finance-dashboard-dusky-nine.vercel.app',
     liveRequiresSignIn: true,
@@ -152,8 +226,18 @@ export const projects: Project[] = [
     private: false,
     theme: '#086451',
     kind: 'WhatsApp automation',
-    alt: 'Finance Bot’s actual summary response listing income, expenses and balance.',
-    caption: 'Terminal output with sample transactions',
+    screens: [
+      {
+        id: 'bot',
+        alt: 'Finance Bot’s actual summary response listing income, expenses and balance.',
+        caption: 'Terminal output with sample transactions',
+      },
+      {
+        id: 'bot-help',
+        alt: 'Finance Bot’s help response with examples of how to record income and expenses.',
+        caption: 'Help command excerpt',
+      },
+    ],
   },
   {
     id: 'stocks',
@@ -167,8 +251,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#363e93',
     kind: 'Market research',
-    alt: 'The IDX Stock Recommendation dashboard with a sample verdict and method breakdown.',
-    caption: 'Local Streamlit dashboard with sample results',
+    screens: [
+      {
+        id: 'stocks',
+        alt: 'The IDX Stock Recommendation dashboard with a sample verdict and method breakdown.',
+        caption: 'Local Streamlit dashboard with sample results',
+      },
+      {
+        id: 'stocks-methods',
+        alt: 'Per-method scores for technical, fundamental, quantitative, machine learning and sentiment analysis.',
+        caption: 'Five methods with sample results',
+      },
+    ],
   },
   {
     id: 'garage',
@@ -182,8 +276,23 @@ export const projects: Project[] = [
     private: true,
     theme: '#214fe5',
     kind: 'Garage simulator',
-    alt: 'Bengkel Warisan’s 3D workshop with three cars in the repair bays and an active job sheet.',
-    caption: 'In-game view',
+    screens: [
+      {
+        id: 'garage',
+        alt: 'Bengkel Warisan’s 3D workshop with three cars in the repair bays and an active job sheet.',
+        caption: 'In-game view',
+      },
+      {
+        id: 'garage-repair',
+        alt: 'A close-up of the vehicle and the options to inspect and replace its battery.',
+        caption: 'Under the hood',
+      },
+      {
+        id: 'garage-store',
+        alt: 'The workshop store displaying replacement parts, prices and stock levels.',
+        caption: 'Parts store',
+      },
+    ],
     live: 'https://garage-sim.adji-kontak.workers.dev',
   },
   {
@@ -198,8 +307,18 @@ export const projects: Project[] = [
     private: true,
     theme: '#6b39c6',
     kind: 'Puzzle games',
-    alt: 'The Word Weave tile puzzle with its swap counter, hints and timer.',
-    caption: 'Word Weave with a sample puzzle',
+    screens: [
+      {
+        id: 'daily',
+        alt: 'The Word Weave tile puzzle with its swap counter, hints and timer.',
+        caption: 'Word Weave with a sample puzzle',
+      },
+      {
+        id: 'daily-picker',
+        alt: 'The puzzle picker offering Word Weave and Conduit.',
+        caption: 'Daily puzzle selection',
+      },
+    ],
     phone: true,
     live: 'https://daily-games.adji-kontak.workers.dev/',
   },
@@ -223,5 +342,5 @@ export function filterProjects(query: string, category: Filter, technology = '')
 }
 export const repoUrl = (project: Project) => `https://github.com/krisnaadji/${project.repo}`;
 
-export const screenshot = (project: Project, phone = false) =>
-  `/screens/${project.id}${phone && project.phone ? '-phone' : ''}.webp`;
+export const screenshot = (project: Project, phone = false, index = 0) =>
+  `/screens/${project.screens[index].id}${phone && project.phone ? '-phone' : ''}.webp`;

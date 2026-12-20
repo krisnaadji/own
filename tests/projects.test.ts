@@ -111,17 +111,34 @@ test('source links stay on the owner account and known demo links use HTTPS', ()
   }
 });
 
-test('desktop and optional phone previews resolve to local WebP files with descriptions', () => {
+test('Sehati opens on the family dashboard, followed by growth and the public page', () => {
+  assert.deepEqual(
+    projects[0].screens.map((s) => s.id),
+    ['sehati', 'sehati-growth', 'sehati-landing'],
+  );
+  assert.match(projects[0].screens[0].caption, /dashboard/i);
+});
+
+test('every gallery has distinct, described captures for each supported device', () => {
+  const files = new Set<string>();
   for (const p of projects) {
-    assert.ok(p.alt.length > 15, p.id);
-    assert.ok(p.caption.trim(), p.id);
+    assert.ok(p.screens.length >= 2, p.id);
+    assert.equal(new Set(p.screens.map((s) => s.caption)).size, p.screens.length);
     assert.equal(screenshot(p), `/screens/${p.id}.webp`);
-    assert.equal(screenshot(p, true), p.phone ? `/screens/${p.id}-phone.webp` : screenshot(p));
-    for (const path of new Set([screenshot(p), screenshot(p, true)])) {
-      const file = readFileSync(new URL(`../public${path}`, import.meta.url));
-      assert.equal(file.toString('ascii', 0, 4), 'RIFF', p.id);
-      assert.equal(file.toString('ascii', 8, 12), 'WEBP', p.id);
+    for (const [index, screen] of p.screens.entries()) {
+      assert.ok(screen.alt.length > 15 && screen.caption.trim(), screen.id);
+      assert.equal(
+        screenshot(p, true, index),
+        p.phone ? `/screens/${screen.id}-phone.webp` : screenshot(p, false, index),
+      );
+      for (const path of new Set([screenshot(p, false, index), screenshot(p, true, index)])) {
+        assert.ok(!files.has(path), path);
+        files.add(path);
+        const file = readFileSync(new URL(`../public${path}`, import.meta.url));
+        assert.equal(file.toString('ascii', 0, 4), 'RIFF', path);
+        assert.equal(file.toString('ascii', 8, 12), 'WEBP', path);
+      }
     }
   }
-  assert.match(projects.find((p) => p.id === 'bot')!.caption, /sample/);
+  assert.match(projects.find((p) => p.id === 'bot')!.screens[0].caption, /sample/);
 });

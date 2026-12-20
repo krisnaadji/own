@@ -69,6 +69,11 @@ function ProjectDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [phone, setPhone] = useState(false);
+  const [index, setIndex] = useState(0);
+  const screen = project.screens[index];
+  const count = project.screens.length;
+  const step = (direction: number) => setIndex((current) => projectIndex(current, direction, count));
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const openedAt = useRef(Infinity);
   useEffect(() => {
     const element = dialog.current!;
@@ -98,6 +103,12 @@ function ProjectDialog({
       ref={dialog}
       className="project-dialog"
       aria-labelledby="dialog-title"
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        step(event.key === 'ArrowLeft' ? -1 : 1);
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -130,13 +141,20 @@ function ProjectDialog({
                 >
                   <Smartphone />
                 </button>
+                <button
+                  className="icon-button device-toggle"
+                  aria-label={phone ? 'Desktop view' : 'Mobile view'}
+                  onClick={() => setPhone(!phone)}
+                >
+                  {phone ? <Monitor /> : <Smartphone />}
+                </button>
               </>
             )}
             <a
               className="icon-button"
               aria-label="Full size screenshot in a new tab"
               title="Full size screenshot"
-              href={screenshot(project, phone)}
+              href={screenshot(project, phone, index)}
               target="_blank"
               rel="noreferrer"
             >
@@ -147,19 +165,65 @@ function ProjectDialog({
               <div>
                 <p>{project.detail}</p>
                 <p>{project.stack.join(' · ')}</p>
-                <p>{project.caption}</p>
+                <p>{screen.caption}</p>
               </div>
             </details>
+          </div>
+          <div className="gallery-nav" role="group" aria-label="Screenshots">
+            <button className="icon-button" aria-label="Previous screenshot" onClick={() => step(-1)}>
+              <ArrowLeft />
+            </button>
+            <span aria-live="polite" aria-atomic="true">
+              {index + 1} / {count}
+              <span className="sr-only">: {screen.caption}</span>
+            </span>
+            <button className="icon-button" aria-label="Next screenshot" onClick={() => step(1)}>
+              <ArrowRight />
+            </button>
           </div>
           <button className="dialog-close icon-button" aria-label="Close project" onClick={onClose}>
             <X size={21} />
           </button>
         </div>
         <figure className="dialog-preview">
-          <div className="capture" style={{ backgroundColor: project.theme }}>
-            <img src={screenshot(project, phone)} alt={project.alt} />
+          <div
+            className="capture"
+            style={{ backgroundColor: project.theme }}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              swipe.current = { x: event.clientX, y: event.clientY };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (!event.isPrimary || !swipe.current) return;
+              const dx = event.clientX - swipe.current.x;
+              const atEdge = (index === 0 && dx > 0) || (index === count - 1 && dx < 0);
+              event.currentTarget.style.setProperty('--drag', (atEdge ? dx * 0.15 : dx) + 'px');
+            }}
+            onPointerUp={(event) => {
+              if (!event.isPrimary || !swipe.current) return;
+              const dx = event.clientX - swipe.current.x;
+              const dy = event.clientY - swipe.current.y;
+              if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+            }}
+            onLostPointerCapture={(event) => {
+              if (!event.isPrimary) return;
+              swipe.current = null;
+              event.currentTarget.style.removeProperty('--drag');
+            }}
+          >
+            <div
+              className="capture-track"
+              style={{ transform: `translateX(calc(${-100 * index}% + var(--drag, 0px)))` }}
+            >
+              {project.screens.map((item, i) => (
+                <div key={item.id} aria-hidden={i !== index}>
+                  <img src={screenshot(project, phone, i)} alt={item.alt} draggable={false} />
+                </div>
+              ))}
+            </div>
           </div>
-          <figcaption>{project.caption}</figcaption>
+          <figcaption>{screen.caption}</figcaption>
         </figure>
         <div className="dialog-body">
           <p className="category">{project.kind}</p>
@@ -288,7 +352,12 @@ export default function App() {
       </a>
       <main>
         <Showcase index={index} select={setIndex} step={step} open={openProject} />
-        <section className="projects-section wrap" id="projects" tabIndex={-1} aria-labelledby="projects-title">
+        <section
+          className="projects-section wrap"
+          id="projects"
+          tabIndex={-1}
+          aria-labelledby="projects-title"
+        >
           <div className="section-heading">
             <h2 id="projects-title">
               Projects<sup>{projects.length}</sup>
@@ -376,7 +445,7 @@ export default function App() {
                   aria-label={`Explore ${p.title}`}
                 >
                   <div className="project-preview" style={{ backgroundColor: p.theme }}>
-                    <img loading="lazy" className="wide" src={screenshot(p)} alt={p.alt} />
+                    <img loading="lazy" className="wide" src={screenshot(p)} alt={p.screens[0].alt} />
                     {p.phone && grid && (
                       <img loading="lazy" className="phone" src={screenshot(p, true)} alt="" />
                     )}
@@ -536,6 +605,7 @@ export default function App() {
       </footer>
       {selected && (
         <ProjectDialog
+          key={selected.id}
           project={selected}
           onClose={dialogHistory.close}
           trigger={dialogTrigger.current?.projectId === selected.id ? dialogTrigger.current.element : null}
