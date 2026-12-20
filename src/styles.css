@@ -234,6 +234,52 @@ h3 {
   max-width: 200px;
   cursor: pointer;
 }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .technology-filter,
+  .technology-filter::picker(select) {
+    appearance: base-select;
+  }
+  .technology-filter {
+    width: 200px;
+    align-items: center;
+  }
+  .technology-filter::picker(select) {
+    min-width: min(216px, 90vw);
+    max-height: min(322px, 48dvh);
+    margin-block: 8px;
+    padding: 6px;
+    scroll-padding-block: 6px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 8px 24px #1417221a;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .technology-filter option {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .technology-filter option:hover,
+  .technology-filter option:focus-visible {
+    background: #191f2d10;
+  }
+  .technology-filter option:checked {
+    color: white;
+    background: var(--blue);
+  }
+  .technology-filter option:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  .technology-filter option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
 .search-field {
   padding-right: 0;
   width: 228px;

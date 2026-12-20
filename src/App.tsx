@@ -414,6 +414,7 @@ export default function App() {
             <div className="collection-fields">
               <select
                 className="technology-filter"
+                data-lenis-prevent
                 aria-label="Filter by technology"
                 value={technology}
                 onChange={(e) => setTechnology(e.target.value)}
