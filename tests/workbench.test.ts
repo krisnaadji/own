@@ -16,7 +16,8 @@ test('the drive accepts drops near the slit but not on the monitor or shelf', ()
   for (const width of [32, 120, 220]) {
     const slot = { left: 100, top: 200, width, height: width / 5 };
     assert.ok(overDrive(slot, 100 + width, 200));
-    assert.ok(overDrive(slot, 100 + width / 2, 190));
+    assert.ok(overDrive(slot, 100 + width / 2, 195));
+    assert.ok(!overDrive(slot, 100 + width / 2, 200 - width * 0.35));
     assert.ok(!overDrive(slot, 40, 200));
     assert.ok(!overDrive(slot, 100 + width / 2, 80));
     assert.ok(!overDrive(slot, 100 + width / 2, 400));

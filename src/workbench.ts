@@ -47,5 +47,7 @@ export function diskGesture(dx: number, dy: number, pointer: string) {
 export function overDrive(slot: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, x: number, y: number) {
   const dx = x - (slot.left + slot.width / 2);
   const dy = y - (slot.top + slot.height / 2);
-  return Math.abs(dx) <= slot.width / 2 + 16 && Math.abs(dy) <= Math.max(30, slot.width * 0.34);
+  // Keep the upper edge below the screen even when the computer scales down.
+  const above = slot.width * 0.3;
+  return Math.abs(dx) <= slot.width / 2 + 16 && dy >= -above && dy <= Math.max(44 - above, slot.width * 0.34);
 }
