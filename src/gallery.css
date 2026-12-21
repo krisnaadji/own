@@ -466,8 +466,7 @@ dialog::backdrop {
   }
   .jump img,
   .gallery .tech,
-  .gallery p,
-  .gallery .visit {
+  .gallery p {
     display: none;
   }
   .jump button {
@@ -483,9 +482,15 @@ dialog::backdrop {
   }
   .gallery[open]:not(.full) {
     --pad: 10px;
-    grid-template-areas: 'title tools' 'image image' 'controls controls';
+    grid-template-areas: 'title footer tools' 'image image image' 'controls controls controls';
     grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .gallery .visit {
+    margin: 0;
+  }
+  .gallery h2 {
+    overflow-wrap: anywhere;
   }
   .gallery h2 {
     font-size: 20px;
@@ -509,5 +514,15 @@ dialog::backdrop {
   }
   .gallery .transport {
     padding-inline: 4vw;
+  }
+}
+@media (max-height: 540px) and (max-width: 640px) {
+  .gallery .visit {
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+  }
+  .gallery .visit svg {
+    width: 18px;
   }
 }
