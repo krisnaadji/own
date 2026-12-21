@@ -1,0 +1,217 @@
+/* Anchor the menu to the lower-right corner of the sloping screen. */
+.assembly .mail-menu {
+  position: absolute;
+  right: 33%;
+  bottom: 36.8%;
+  transform-origin: right bottom;
+  transform: skewY(7deg);
+  gap: 0.35em;
+  padding: 0.35em 0.54em;
+  background: var(--paper);
+  color: #21211e;
+  border: 1px solid #24251fb3;
+  border-radius: 3px;
+  box-shadow: inset 0 -1px #c6c4ba, 0 1px #24251f, 0 2px 5px #17171230;
+  font-size: clamp(11px, 0.9cqw, 22px);
+  font-weight: 600;
+}
+.mail-menu::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  transform: translateY(-50%);
+}
+.mail-menu svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2;
+}
+.assembly .mail-menu:is(:hover, :focus-visible) {
+  background: #ffac73;
+  box-shadow: inset 0 -1px #e57d48, 0 1px #24251f;
+}
+.assembly .mail-menu:active {
+  translate: 0 1px;
+  box-shadow: inset 0 2px #0002;
+}
+.boot .mail-menu,
+[data-drag] .mail-menu {
+  visibility: hidden;
+}
+.composer {
+  width: min(94vw, 540px);
+  background: #e9e7df;
+  color: #24251f;
+  border: 1px solid #383831;
+  box-shadow: inset 0 0 0 2px #fff9, 0 4px 0 #373832, 0 24px 72px #19191655;
+  border-radius: 13px;
+  --gutter: clamp(14px, 4vw, 26px);
+}
+.composer header,
+.composer .recipient,
+.composer .subject,
+.composer footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  height: auto;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.composer header {
+  padding-right: 10px;
+  height: 56px;
+}
+.composer h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 650 21px 'Instrument Sans', sans-serif;
+  letter-spacing: -0.04em;
+}
+.composer h2::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: inset 0 1px 2px #0004, 0 1px 0 white;
+}
+.composer header::after {
+  content: '';
+  flex: 1;
+  height: 14px;
+  background: repeating-linear-gradient(#29292144 0 1px, #fff9 1px 2px, transparent 2px 4px);
+}
+.composer .close {
+  order: 1;
+  border: none;
+}
+.composer .close:hover {
+  background: #0001;
+}
+.composer form {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--muted);
+  background: var(--paper);
+}
+.recipient a,
+.recipient button {
+  gap: 6px;
+  color: #24251f;
+  min-height: 44px;
+}
+.recipient button {
+  margin-left: auto;
+}
+.recipient a:hover,
+.recipient button:hover {
+  text-decoration: underline;
+}
+.composer input,
+.composer textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: #171717;
+  font: 450 16px/1.5 'Public Sans', sans-serif;
+  letter-spacing: -0.02em;
+  border: 0;
+}
+.composer input {
+  height: 42px;
+}
+.composer .letter {
+  display: grid;
+  gap: 8px;
+  padding: 16px var(--gutter) 12px;
+}
+.composer textarea {
+  resize: none;
+  height: clamp(66px, 100dvh - 360px, 194px);
+}
+.letter span {
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.composer footer {
+  background: #e9e7df;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  justify-content: space-between;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 450;
+}
+.composer footer button {
+  flex-shrink: 0;
+  background: #24251f;
+  color: white;
+  font-size: 15px;
+  font-weight: 570;
+  min-height: 44px;
+  padding: 0 1em;
+  border-radius: 8px;
+  gap: 10px;
+}
+.composer footer button:disabled {
+  color: var(--muted);
+  background: #d8d6cd;
+  cursor: not-allowed;
+}
+.composer footer button:enabled:hover {
+  background: #414139;
+}
+@media (max-width: 450px) {
+  .recipient svg {
+    display: none;
+  }
+  .composer .recipient {
+    gap: 8px;
+  }
+  .composer footer {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  .composer footer button {
+    width: 100%;
+  }
+}
+@media (max-height: 440px) {
+  .composer header,
+  .composer .recipient,
+  .composer .subject {
+    height: 44px;
+    min-height: 0;
+  }
+  .composer .letter,
+  .composer footer {
+    padding-block: 5px;
+    gap: 3px;
+  }
+  .composer textarea {
+    height: clamp(36px, 100dvh - 285px, 128px);
+  }
+}
+@media (max-height: 320px) {
+  .composer .letter {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+  }
+  .composer textarea {
+    height: clamp(24px, 100dvh - 210px, 100px);
+  }
+  .composer .letter span,
+  .composer footer p {
+    display: none;
+  }
+  .composer footer {
+    justify-content: flex-end;
+  }
+}

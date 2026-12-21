@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, ArrowDown, ArrowUpRight, LayoutGrid, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, ArrowDown, ArrowUpRight, LayoutGrid, RotateCcw, Grip, HardDrive, Mail,
+} from 'lucide-react';
 import { projects, screenshot } from './projects';
 import { createProjectDialogHistory } from './projectDialogHistory';
 import { diskStyle, numberLabel, nextTake, projectIndex } from './workbench';
@@ -8,19 +10,26 @@ import { Intro, savedTake } from './Intro';
 import { enableSmoothScroll } from './scroll';
 import { About } from './About';
 import { Gallery, ProjectIndex } from './Gallery';
+import { useDiskDrag } from './useDiskDrag';
+import { Message } from './Message';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function Shelf({
   index,
   select,
+  insert,
+  disabled,
   openIndex,
 }: {
   index: number;
   select: (i: number) => void;
+  insert: (i: number) => void;
+  disabled: boolean;
   openIndex: () => void;
 }) {
   const row = useRef<HTMLDivElement>(null);
+  const drag = useDiskDrag(insert, disabled);
   useLayoutEffect(() => {
     const rack = row.current!;
     const disk = rack.querySelector<HTMLElement>('[aria-pressed=true]')!;
@@ -37,6 +46,9 @@ function Shelf({
         <button onClick={openIndex}>
           Project shelf <LayoutGrid size={16} aria-hidden />
         </button>
+        <span className="drag-hint">
+          <Grip size={16} aria-hidden /> Hold &amp; drag to drive
+        </span>
         <a href="#about" className="hint">
           Scroll for About <ArrowDown size={16} aria-hidden />
         </a>
@@ -44,7 +56,7 @@ function Shelf({
           {numberLabel(index)} <span>/ {projects.length}</span>
         </div>
       </div>
-      <div className="disks" ref={row}>
+      <div className="disks" ref={row} data-lenis-prevent-touch="">
         {projects.map((project, i) => (
           <button
             key={project.id}
@@ -53,7 +65,11 @@ function Shelf({
             style={diskStyle(project) as CSSProperties}
             aria-label={project.title}
             aria-pressed={i === index}
-            onClick={() => select(i)}
+            onPointerDown={(event) => drag.grab(event, i)}
+            onContextMenu={(event) => event.preventDefault()}
+            onClick={(event) => {
+              if (!event.detail || !drag.suppressClick.current) select(i);
+            }}
           >
             <span>
               <i />
@@ -247,14 +263,36 @@ export default function App() {
                   <img width="2160" height="1728" alt="" src="/machine.webp" fetchPriority="high" />
                   <span className="monitor">
                     <img key={project.id} src={screenshot(project)} alt={project.screens[0].alt} />
+                    <span className="drive-prompt" aria-hidden>
+                      <HardDrive />
+                      <span>Drop into drive</span>
+                      <span>Release to open</span>
+                    </span>
                   </span>
+                  <span className="drive" aria-hidden />
+                </button>
+                <button
+                  className="mail-menu"
+                  aria-haspopup="dialog"
+                  onClick={() => dialogs.open('message')}
+                >
+                  <Mail size={16} aria-hidden /> Message
                 </button>
                 <a className="rover" href="#about" aria-label="About Krisna">
                   <img src="/rover.webp" alt="" />
                 </a>
               </div>
             </div>
-            <Shelf index={index} select={select} openIndex={openIndex} />
+            <Shelf
+              index={index}
+              select={select}
+              openIndex={openIndex}
+              disabled={playing || !!panel}
+              insert={(i) => {
+                select(i);
+                dialogs.open(projects[i].id);
+              }}
+            />
           </div>
           <div id="shade" />
         </section>
@@ -262,6 +300,7 @@ export default function App() {
         <About open={dialogs.open} />
       </main>
       {playing && <Intro index={index} take={take} finish={finish} />}
+      <Message open={panel === 'message'} close={dialogs.close} />
       {panel === 'index' && (
         <ProjectIndex
           index={index}

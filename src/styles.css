@@ -318,6 +318,17 @@ nav sup {
   margin-left: 0.16em;
   font-weight: 450;
 }
+.rackhead .drag-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-left: 1.3em;
+  color: var(--muted);
+  font-size: 0.95em;
+}
+.rackhead .hint {
+  margin: auto;
+}
 .disks {
   position: relative;
   display: flex;
@@ -332,6 +343,9 @@ nav sup {
   display: block;
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 0.17cqw;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .disk > span {
   background: linear-gradient(135deg, #ffffff1e, transparent 45%), var(--disk);
@@ -390,6 +404,64 @@ nav sup {
 .disk:hover,
 .disk:focus-visible {
   transform: translateY(-1.08cqw);
+}
+.disk.in-hand {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 7;
+  pointer-events: none;
+  transition: none;
+  filter: drop-shadow(1px 8px 5px #19181740);
+}
+.disk[data-lifted] {
+  opacity: 0.18;
+  cursor: grabbing;
+}
+.drive {
+  position: absolute;
+  left: 50.8%;
+  top: 67.2%;
+  width: 11%;
+  height: 1.6%;
+  transform-origin: left top;
+  transform: skewY(7deg);
+  border-radius: 2px;
+}
+[data-drag] .drive {
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px #fff9, 0 0 16px 5px #ff591999;
+}
+.drive-prompt {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: clamp(13px, 1.55cqw, 30px);
+  background: #1b1b19f5;
+  color: var(--paper);
+}
+.drive-prompt svg {
+  color: #ff844e;
+  width: 1.9em;
+  height: 1.9em;
+}
+[data-drag] .drive-prompt {
+  display: flex;
+}
+[data-drag='ready'] .drive {
+  outline-color: #0b8654;
+  box-shadow: 0 0 0 4px #fff9, 0 0 16px 5px #0b865499;
+}
+[data-drag='ready'] .drive-prompt svg {
+  color: #76e9ae;
+}
+[data-drag='ready'] .drive-prompt span:first-of-type,
+[data-drag='dragging'] .drive-prompt span:last-of-type {
+  display: none;
 }
 @keyframes load {
   from {
@@ -656,6 +728,11 @@ nav sup {
   .rackhead {
     font-size: 15px;
   }
+  .rackhead .drag-hint {
+    font-size: 13px;
+    margin-left: auto;
+    padding-right: var(--edge);
+  }
   .rack {
     margin-right: 0;
   }
@@ -901,7 +978,7 @@ html {
     gap: 2.55cqw;
   }
   .rackhead .hint {
-    font-size: 13px;
+    display: none;
   }
   .bio {
     gap: 5cqw;

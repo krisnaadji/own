@@ -23,7 +23,8 @@ For the layout regression check, run `npm run dev` and open `/tests/project-acti
 ## Explore
 
 - The intro plays once per tab session. Replay cycles through Cold boot, Rover run and Disk drive. Skip with the button, a key or a scroll.
-- Select a disk, open the Projects index, swipe the workbench or use the left/right arrows. Click the monitor or View project to open a gallery.
+- Select a disk, open the Projects index, swipe the workbench or use the left/right arrows. Click the monitor or View project to open a gallery. You can also drag a disk into the highlighted drive slot. Drop elsewhere or press Escape to cancel.
+- Choose Message on the monitor to draft an email. Closing the composer keeps your draft until reload. Open email app hands the draft to your mail client for review and sending; the site does not send or store messages on a server.
 - Swipe or use arrow keys to browse screenshots. Switch between desktop and phone where available, or expand a capture. Escape restores the gallery or closes it. Browser Back closes the dialog. Private repositories have no source link; sign-in-required sites are labeled.
 - Scroll down to slide About over the desk and up to reverse it. The rover links to Own, and the contact section includes email, Copy and GitHub. Reduced motion skips the intros and uses normal document flow instead of the animated overlay.
 

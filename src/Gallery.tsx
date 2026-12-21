@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useState, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -38,13 +38,19 @@ function Close({ close }: { close: () => void }) {
   );
 }
 
-export function ProjectIndex({ index, pick, close }: PanelProps & { pick: (index: number) => void }) {
+export function WorkbenchDialog({ className, title, label, close, children }: {
+  className: string;
+  title: string;
+  label: string;
+  close: () => void;
+  children: ReactNode;
+}) {
   const { dialog, opened } = useModal();
   return (
     <dialog
       ref={dialog}
-      className="index"
-      aria-label="Project index"
+      className={className}
+      aria-label={label}
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -61,9 +67,17 @@ export function ProjectIndex({ index, pick, close }: PanelProps & { pick: (index
       }}
     >
       <header>
-        <h2>Projects</h2>
+        <h2>{title}</h2>
         <Close close={close} />
       </header>
+      {children}
+    </dialog>
+  );
+}
+
+export function ProjectIndex({ index, pick, close }: PanelProps & { pick: (index: number) => void }) {
+  return (
+    <WorkbenchDialog className="index" title="Projects" label="Project index" close={close}>
       <div className="jump">
         {projects.map((project, i) => (
           <button key={project.id} aria-current={i === index} onClick={() => pick(i)}>
@@ -72,7 +86,7 @@ export function ProjectIndex({ index, pick, close }: PanelProps & { pick: (index
           </button>
         ))}
       </div>
-    </dialog>
+    </WorkbenchDialog>
   );
 }
 
