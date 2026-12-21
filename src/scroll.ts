@@ -106,6 +106,7 @@ export function enableSmoothScroll(reduced: boolean, paused: boolean) {
   function onFocus(event: FocusEvent) {
     if (!scroll || !(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return;
     const bounds = event.target.getBoundingClientRect();
+    if (event.target === about) return;
     if (about.contains(event.target)) {
       const delta = bounds.bottom > viewport ? bounds.bottom - viewport + 12 : Math.min(0, bounds.top - 12);
       if (delta || window.scrollY < height)
