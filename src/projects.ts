@@ -270,7 +270,7 @@ export const projects: Project[] = [
     title: 'Own',
     repo: 'own',
     category: 'Play & explore',
-    description: 'Explore this portfolio with a handheld console and a four-wheeled 3D rover.',
+    description: 'Revisit this portfolio’s handheld console and four-wheeled 3D rover.',
     detail:
       'Pick a project on the console, swipe through its screenshots or spin the rover in About and tap it to open the selected project.',
     stack: ['React', 'TypeScript', 'Three.js', 'Lenis'],

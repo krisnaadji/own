@@ -3,8 +3,8 @@
   "short_name": "Krisna Adji Syahputra",
   "display": "standalone",
   "start_url": "/",
-  "background_color": "#145398",
-  "theme_color": "#145398",
+  "background_color": "#f7f6f1",
+  "theme_color": "#f7f6f1",
   "icons": [
     { "src": "/kas-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/kas-512.png", "sizes": "512x512", "type": "image/png" }
