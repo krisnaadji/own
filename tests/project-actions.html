@@ -38,7 +38,8 @@
         const { x, y, width, height } = element.getBoundingClientRect();
         return width && height && x === positions[i].x && y === positions[i].y;
       });
-      if (!selected || !stable) {
+      const fits = doc.querySelector('#projects').getBoundingClientRect().height <= height;
+      if (!selected || !stable || !fits) {
         result.textContent += `FAIL: ${width}×${height} – ${disk.title}\n`;
         throw Error(result.textContent);
       }
