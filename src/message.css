@@ -199,3 +199,19 @@
     height: clamp(36px, 100dvh - 285px, 128px);
   }
 }
+@media (max-height: 320px) {
+  .composer .letter {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+  }
+  .composer textarea {
+    height: clamp(24px, 100dvh - 210px, 100px);
+  }
+  .composer .letter span,
+  .composer footer p {
+    display: none;
+  }
+  .composer footer {
+    justify-content: flex-end;
+  }
+}
