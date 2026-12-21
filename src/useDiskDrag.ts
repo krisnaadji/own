@@ -26,6 +26,8 @@ export function useDiskDrag(insert: (index: number) => void, disabled: boolean) 
       `translate3d(${left - origin.left}px, ${top - origin.top}px, 0)`;
 
     function reset() {
+      // A canceled press can still produce a click when the pointer comes up.
+      if (!releasing) suppressClick.current = true;
       clearTimeout(hold);
       listeners.abort();
       if (source.hasPointerCapture(pointerId)) source.releasePointerCapture(pointerId);
@@ -64,8 +66,8 @@ export function useDiskDrag(insert: (index: number) => void, disabled: boolean) 
 
     function release(e: PointerEvent) {
       if (e.pointerId !== pointerId || releasing) return;
-      if (!disk || !suppressClick.current) return reset();
       releasing = true;
+      if (!disk || !suppressClick.current) return reset();
       const hit = overDrive(drive, e.clientX, e.clientY);
       const finish = () => {
         if (signal.aborted) return;
