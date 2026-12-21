@@ -7,11 +7,16 @@ export const role = 'Software Engineer';
 
 export function Logo() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 94 36" fill="#141517">
-      <path d="M7 2h9l-2 12L27 2h12L21 18l6 9-5 8-11-15-2 14H0z" />
-      <path d="M24 34 44 2h10l7 32H51l-4-21-13 21z" />
-      <path fill="#ff530b" d="m38 34 5-8h6l1 8z" />
-      <path d="M94 2 89 10H73l-1 4h11l6 6-2 8-7 6H63l-2-8h17l1-4H68l-6-6 2-8 7-6z" />
+    <svg className="fold" aria-hidden="true" viewBox="0 0 102 108" fill="currentColor">
+      <g transform="matrix(1 .55 0 1.1 0 28.5)">
+        <path d="M0 0H14V17L30 0H48L26 23L48 48H30L14 30V48H0Z" />
+      </g>
+      <g transform="matrix(1 .55 -1 .55 51 0)">
+        <path d="M0 48V0H48V48H34V34H14V48Z M14 12V22H34V12Z" fillRule="evenodd" />
+      </g>
+      <g transform="matrix(1 -.55 0 1.1 54 55)">
+        <path d="M48 0V12H14V18H48V48H0V36H34V30H0V0Z" />
+      </g>
     </svg>
   );
 }

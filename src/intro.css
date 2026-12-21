@@ -63,11 +63,10 @@
   inset: 0;
 }
 .badge {
-  width: 126px;
+  width: 64px;
 }
-#intro .badge svg {
-  fill: #f8f7ef;
-  stroke: none;
+.badge .fold {
+  color: #faf8f3;
 }
 .meter {
   background: #535550;
@@ -170,11 +169,7 @@
 }
 .cartridge span {
   margin-top: auto;
-  width: 50px;
-}
-#intro .cartridge svg {
-  fill: #171818;
-  stroke: none;
+  width: 30px;
 }
 .chapter {
   display: flex;
