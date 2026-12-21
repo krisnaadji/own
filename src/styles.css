@@ -136,9 +136,7 @@ nav sup {
   border: 1px solid #1113;
   height: max(46px, 3.97cqw);
   border-radius: 99px;
-  transition:
-    transform 0.24s,
-    background 0.24s;
+  transition: background 0.24s;
 }
 .arrow {
   width: max(46px, 3.97cqw);
@@ -146,10 +144,6 @@ nav sup {
 .view {
   padding: 0 1.65em;
   gap: 1.28em;
-}
-.view:hover,
-.arrow:hover {
-  transform: translateY(-3px);
 }
 .workbench {
   background:
@@ -180,6 +174,18 @@ nav sup {
   z-index: 2;
   padding-bottom: 2.4cqw;
 }
+/* Share one grid cell so the tallest summary sets the controls' position. */
+.summaries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.summaries > div {
+  grid-area: 1 / 1;
+}
+.summaries > [aria-hidden='true'] {
+  visibility: hidden;
+}
 .kind {
   display: flex;
   gap: 0.7em;
@@ -194,7 +200,7 @@ nav sup {
   background: #fc5821;
   box-shadow: inset 0 0 0 1px #0001;
 }
-.info h1 {
+.project-title {
   font-family: 'Instrument Sans', sans-serif;
   margin: 1.2cqw 0 1.6cqw -0.047em;
   font-size: var(--s);
@@ -219,6 +225,9 @@ nav sup {
   background: #1b1b19;
   color: white;
   margin-right: 0.68em;
+}
+.workbench .view:hover {
+  background: #393934;
 }
 .workbench .arrow:hover {
   background: white;
@@ -617,7 +626,7 @@ nav sup {
   .info .kind {
     font-size: 14px;
   }
-  .info h1 {
+  .project-title {
     font-size: min(calc(var(--s) * 2.2), 16cqw, 7svh);
     margin: 2cqw 0 3cqw -0.045em;
   }
@@ -742,7 +751,7 @@ nav sup {
     .info p {
       font-size: 15.5px;
     }
-    .info h1 {
+    .project-title {
       font-size: min(calc(var(--s) * 2.07), 14cqw);
     }
     .actions {
@@ -1034,7 +1043,7 @@ html {
     line-height: 1.25;
     max-width: 100%;
   }
-  .info h1 {
+  .project-title {
     font-size: min(var(--s), 9.5svh);
     margin-block: 1.5svh;
   }
