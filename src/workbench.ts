@@ -40,7 +40,7 @@ export function swipeDirection(dx: number, dy: number) {
 
 export function diskGesture(dx: number, dy: number, pointer: string) {
   if (Math.hypot(dx, dy) < 7) return 'pending';
-  if (pointer === 'touch' && Math.abs(dx) > Math.abs(dy)) return 'scroll';
+  if (pointer === 'touch') return 'scroll';
   return 'drag';
 }
 

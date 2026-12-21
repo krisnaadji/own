@@ -96,6 +96,10 @@ export function useDiskDrag(insert: (index: number) => void, disabled: boolean) 
     source.setPointerCapture(pointerId);
     const hold = window.setTimeout(() => track(x, y), 230);
     cancel.current = reset;
+    // Only claim touch scrolling once the long press has lifted the disk.
+    source.addEventListener('touchmove', (e) => {
+      if (disk && e.cancelable && e.touches.length === 1) e.preventDefault();
+    }, { passive: false, signal });
     source.addEventListener('pointermove', move, { signal });
     source.addEventListener('pointerup', release, { signal });
     function interrupt(e: PointerEvent) {

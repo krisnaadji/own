@@ -5,11 +5,11 @@ import { projects } from '../src/projects.ts';
 import { takes, nextTake, framePaths, swipeDirection, diskStyle, projectIndex, diskGesture, overDrive } from '../src/workbench.ts';
 import { curtainPosition } from '../src/scroll.ts';
 
-test('disk pickup preserves click jitter and horizontal shelf scrolling on touch', () => {
+test('before a hold, touch movement scrolls the shelf or the page', () => {
   assert.equal(diskGesture(3, -3, 'mouse'), 'pending');
   assert.equal(diskGesture(-32, 1, 'mouse'), 'drag');
   assert.equal(diskGesture(30, -5, 'touch'), 'scroll');
-  assert.equal(diskGesture(-5, -20, 'touch'), 'drag');
+  assert.equal(diskGesture(-5, -20, 'touch'), 'scroll');
 });
 
 test('the drive accepts drops near the slit but not on the monitor or shelf', () => {

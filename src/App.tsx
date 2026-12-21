@@ -47,7 +47,7 @@ function Shelf({
           Project shelf <LayoutGrid size={16} aria-hidden />
         </button>
         <span className="drag-hint">
-          <Grip size={16} aria-hidden /> Drag a disk to the drive
+          <Grip size={16} aria-hidden /> Hold &amp; drag to drive
         </span>
         <a href="#about" className="hint">
           Scroll for About <ArrowDown size={16} aria-hidden />
