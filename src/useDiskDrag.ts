@@ -38,7 +38,6 @@ export function useDiskDrag(insert: (index: number) => void, disabled: boolean) 
     function track(left: number, top: number) {
       if (!disk) {
         clearTimeout(hold);
-        suppressClick.current = true;
         // Keep the button in its scrollable row for capture, focus and layout.
         disk = source.cloneNode(true) as HTMLElement;
         disk.inert = true;
@@ -56,21 +55,16 @@ export function useDiskDrag(insert: (index: number) => void, disabled: boolean) 
 
     function move(e: PointerEvent) {
       if (e.pointerId !== pointerId || releasing) return;
-      if (!disk) {
-        const intent = diskGesture(e.clientX - x, e.clientY - y, pointerType);
-        if (intent === 'pending') return;
-        if (intent === 'scroll') {
-          suppressClick.current = true;
-          reset();
-          return;
-        }
-      }
+      const intent = diskGesture(e.clientX - x, e.clientY - y, pointerType);
+      if (intent === 'pending' && !suppressClick.current) return;
+      suppressClick.current = true;
+      if (!disk && intent === 'scroll') return reset();
       track(e.clientX, e.clientY);
     }
 
     function release(e: PointerEvent) {
       if (e.pointerId !== pointerId || releasing) return;
-      if (!disk) return reset();
+      if (!disk || !suppressClick.current) return reset();
       releasing = true;
       const hit = overDrive(drive, e.clientX, e.clientY);
       const finish = () => {
