@@ -93,7 +93,7 @@ export const projects: Project[] = [
     screens: [
       {
         id: 'garasi',
-        alt: 'Garasi showing a blue Honda Brio, its odometer and the next service interval.',
+        alt: 'Garasi shows an illustrated Honda Brio RS with tax, insurance and service reminders.',
         caption: 'Vehicle overview with sample data',
       },
       {
