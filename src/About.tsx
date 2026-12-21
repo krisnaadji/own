@@ -1,10 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { ArrowUp, ArrowUpRight, Mail, Copy } from 'lucide-react';
 import { GithubLink, role } from './Controls';
+import { email } from './mailto';
 
-const email = 'adji.kontak@gmail.com';
-
-function Contact() {
+export function EmailAddress() {
   const [message, setMessage] = useState('Copy');
   const address = useRef<HTMLSpanElement>(null);
   const timer = useRef<number>(undefined);
@@ -34,17 +33,25 @@ function Contact() {
   }
   return (
     <>
+      <a href={'mailto:' + email}>
+        <Mail size={18} aria-hidden />
+        <span ref={address}>{email}</span>
+      </a>
+      <button type="button" onClick={copy} aria-live="polite">
+        <Copy size={16} aria-hidden />
+        {message}
+      </button>
+    </>
+  );
+}
+
+function Contact() {
+  return (
+    <>
       <h3>Contact</h3>
       <div className="contact">
         <div>
-          <a href={'mailto:' + email}>
-            <Mail size={18} aria-hidden />
-            <span ref={address}>{email}</span>
-          </a>
-          <button onClick={copy} aria-live="polite">
-            <Copy size={16} aria-hidden />
-            {message}
-          </button>
+          <EmailAddress />
         </div>
         <div>
           <GithubLink />

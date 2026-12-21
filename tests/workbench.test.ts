@@ -2,8 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { projects } from '../src/projects.ts';
-import { takes, nextTake, framePaths, swipeDirection, diskStyle, projectIndex } from '../src/workbench.ts';
+import { takes, nextTake, framePaths, swipeDirection, diskStyle, projectIndex, diskGesture, overDrive } from '../src/workbench.ts';
 import { curtainPosition } from '../src/scroll.ts';
+
+test('disk pickup preserves click jitter and horizontal shelf scrolling on touch', () => {
+  assert.equal(diskGesture(3, -3, 'mouse'), 'pending');
+  assert.equal(diskGesture(-32, 1, 'mouse'), 'drag');
+  assert.equal(diskGesture(30, -5, 'touch'), 'scroll');
+  assert.equal(diskGesture(-5, -20, 'touch'), 'drag');
+});
+
+test('the drive accepts drops near the slit but not on the monitor or shelf', () => {
+  for (const width of [32, 120, 220]) {
+    const slot = { left: 100, top: 200, width, height: width / 5 };
+    assert.ok(overDrive(slot, 100 + width, 200));
+    assert.ok(overDrive(slot, 100 + width / 2, 190));
+    assert.ok(!overDrive(slot, 40, 200));
+    assert.ok(!overDrive(slot, 100 + width / 2, 80));
+    assert.ok(!overDrive(slot, 100 + width / 2, 400));
+  }
+});
 
 test('arrow navigation wraps the shelf and galleries in both directions', () => {
   for (const count of [projects.length, 2, 3]) {

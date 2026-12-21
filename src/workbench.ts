@@ -37,3 +37,15 @@ export const numberLabel = (index: number) => String(index + 1).padStart(2, '0')
 export function swipeDirection(dx: number, dy: number) {
   return Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.3) ? (dx > 0 ? -1 : 1) : 0;
 }
+
+export function diskGesture(dx: number, dy: number, pointer: string) {
+  if (Math.hypot(dx, dy) < 7) return 'pending';
+  if (pointer === 'touch' && Math.abs(dx) > Math.abs(dy)) return 'scroll';
+  return 'drag';
+}
+
+export function overDrive(slot: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, x: number, y: number) {
+  const dx = x - (slot.left + slot.width / 2);
+  const dy = y - (slot.top + slot.height / 2);
+  return Math.abs(dx) <= slot.width / 2 + 16 && Math.abs(dy) <= Math.max(30, slot.width * 0.34);
+}
