@@ -231,8 +231,8 @@ export function Gallery({ index, close, reduced }: PanelProps & { reduced: boole
         </button>
         <Close close={dismiss} />
       </div>
-      <button className="display" aria-label={zoomLabel} onClick={toggle} {...swipe}>
-        <img src={screenshot(project, phone, slide)} alt={shot.alt} draggable="false" />
+      <button className="display" aria-label={zoomLabel} aria-describedby="capture" onClick={toggle} {...swipe}>
+        <img id="capture" src={screenshot(project, phone, slide)} alt={shot.alt} draggable="false" />
       </button>
       <div className="transport">
         <button aria-label="Previous screenshot" onClick={() => move(-1)}>
