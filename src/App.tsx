@@ -24,6 +24,7 @@ function Shelf({
   useLayoutEffect(() => {
     const rack = row.current!;
     const disk = rack.querySelector<HTMLElement>('[aria-pressed=true]')!;
+    if (rack.contains(document.activeElement)) disk.focus({ preventScroll: true });
     if (
       disk.offsetLeft + disk.offsetWidth > rack.scrollLeft + rack.clientWidth ||
       disk.offsetLeft < rack.scrollLeft
