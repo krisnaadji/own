@@ -16,15 +16,15 @@ const disks: Record<string, [string, number]> = {
   sehati: ['#347aef', 9.1],
   loop: ['#218c62', 7.68],
   garasi: ['#38599c', 9.1],
-  hunter: ['#db6633', 6.45],
-  gold: ['#cf9524', 7.65],
+  hunter: ['#db6633', 5],
+  gold: ['#cf9524', 5.85],
   rapi: ['#688074', 9.15],
-  dashboard: ['#92664f', 5.73],
+  dashboard: ['#92664f', 4.7],
   bot: ['#2c715c', 6.24],
   stocks: ['#716abc', 3.74],
   own: ['#286595', 9.15],
-  garage: ['#de4d2f', 7.08],
-  daily: ['#8c5ed1', 7.66],
+  garage: ['#de4d2f', 5.1],
+  daily: ['#8c5ed1', 6],
 };
 
 export function diskStyle(project: Project) {

@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>Workbench project controls regression check</title>
-<pre>Checking project controls…</pre>
+<title>Workbench project layout regression check</title>
+<pre>Checking project text and controls…</pre>
 <iframe title="Workbench"></iframe>
 <script type="module">
   const result = document.querySelector('pre');
@@ -15,6 +15,10 @@
   await doc.fonts.ready;
   const disks = doc.querySelectorAll('.disk');
   const buttons = Array.from(doc.querySelectorAll('.actions button'));
+  function elements() {
+    const summary = doc.querySelector('.summaries > [aria-hidden="false"]');
+    return [summary.querySelector('.kind'), summary.querySelector('h1'), summary.querySelector('p'), ...buttons];
+  }
   if (disks.length < 2 || buttons.length !== 3) {
     result.textContent = 'FAIL: missing controls';
     throw Error(result.textContent);
@@ -25,16 +29,17 @@
     frame.width = width;
     frame.height = height;
     await tick();
-    const positions = buttons.map(button => button.getBoundingClientRect());
+    const positions = elements().map(element => element.getBoundingClientRect());
     for (const disk of disks) {
       disk.click();
       await tick();
       const selected = doc.querySelector('h1')?.textContent === disk.title;
-      const stable = buttons.every((button, i) => {
-        const { x, y, width, height } = button.getBoundingClientRect();
+      const stable = elements().every((element, i) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
         return width && height && x === positions[i].x && y === positions[i].y;
       });
-      if (!selected || !stable) {
+      const fits = doc.querySelector('#projects').getBoundingClientRect().height <= height;
+      if (!selected || !stable || !fits) {
         result.textContent += `FAIL: ${width}×${height} – ${disk.title}\n`;
         throw Error(result.textContent);
       }

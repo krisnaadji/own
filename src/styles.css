@@ -174,14 +174,18 @@ nav sup {
   z-index: 2;
   padding-bottom: 2.4cqw;
 }
-/* Share one grid cell so the tallest summary sets the controls' position. */
+/* Each row reserves space for its tallest entry across all projects. */
 .summaries {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: end;
+  grid-template-rows: repeat(3, auto);
 }
 .summaries > div {
-  grid-area: 1 / 1;
+  grid-area: 1 / 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
 }
 .summaries > [aria-hidden='true'] {
   visibility: hidden;
@@ -202,7 +206,7 @@ nav sup {
 }
 .project-title {
   font-family: 'Instrument Sans', sans-serif;
-  margin: 1.2cqw 0 1.6cqw -0.047em;
+  margin: 1.2cqw 0 1.6cqw -0.35cqw;
   font-size: var(--s);
   line-height: 0.98;
   letter-spacing: -0.047em;
@@ -628,7 +632,7 @@ nav sup {
   }
   .project-title {
     font-size: min(calc(var(--s) * 2.2), 16cqw, 7svh);
-    margin: 2cqw 0 3cqw -0.045em;
+    margin: 2cqw 0 3cqw -0.6cqw;
   }
   .info p {
     max-width: 98%;
