@@ -22,9 +22,16 @@ export function curtainPosition(y: number, projectHeight: number, viewport: numb
   };
 }
 
+export function focusOffset(bounds: Pick<DOMRect, 'top' | 'bottom'>, header: number, viewport: number) {
+  if (bounds.top < header + 12) return bounds.top - header - 12;
+  return Math.max(0, bounds.bottom - viewport + 12);
+}
+
 export function enableSmoothScroll(reduced: boolean, paused: boolean) {
   const site = document.getElementById('projects')!;
   const about = document.getElementById('about')!;
+  const header = about.querySelector<HTMLElement>('.topline')!;
+  const bio = about.querySelector<HTMLElement>('.bio')!;
   const runway = document.getElementById('runway')!;
   const curtain = document.getElementById('curtain')!;
   const shade = document.getElementById('shade')!;
@@ -44,7 +51,7 @@ export function enableSmoothScroll(reduced: boolean, paused: boolean) {
   function reveal() {
     const { progress, offset } = curtainPosition(window.scrollY, height, viewport);
     curtain.style.transform = 'translate3d(0,' + (progress - 1) * 100 + '%,0)';
-    about.style.transform = 'translateY(' + offset + 'px)';
+    bio.style.transform = reduced || !offset ? '' : 'translateY(' + offset + 'px)';
     shade.style.opacity = String(progress * 0.32);
     curtain.inert = !reduced && progress === 0;
     site.inert = !reduced && progress === 1;
@@ -108,7 +115,7 @@ export function enableSmoothScroll(reduced: boolean, paused: boolean) {
     const bounds = event.target.getBoundingClientRect();
     if (event.target === about) return;
     if (about.contains(event.target)) {
-      const delta = bounds.bottom > viewport ? bounds.bottom - viewport + 12 : Math.min(0, bounds.top - 12);
+      const delta = header.contains(event.target) ? 0 : focusOffset(bounds, header.offsetHeight, viewport);
       if (delta || window.scrollY < height)
         scroll.scrollTo(Math.max(height, window.scrollY + delta), { immediate: true });
     } else if (site.contains(event.target) && window.scrollY > height - viewport) {
