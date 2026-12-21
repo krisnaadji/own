@@ -105,7 +105,10 @@ test('audited deployments and implementation status remain accurate', () => {
   assert.equal(projects.find((p) => p.id === 'dashboard')?.liveRequiresSignIn, true);
 });
 test('the portfolio links to its own source and stock research uses the React workspace', () => {
-  const [portfolio] = filterProjects('portfolio', 'Play & explore', 'Three.js');
+  const [portfolio] = filterProjects('portfolio', 'Play & explore', 'Lenis');
+  assert.match(portfolio.screens[0].caption, /workbench/i);
+  assert.match(portfolio.screens[1].caption, /about/i);
+  assert.equal(portfolio.phone, true);
   assert.equal(repoUrl(portfolio), 'https://github.com/krisnaadji/own');
   assert.equal(portfolio.private, false);
   const [stocks] = filterProjects('stock', 'Finance', 'React');

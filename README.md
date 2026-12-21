@@ -31,7 +31,7 @@ npm start      # production preview at http://localhost:4173
 
 These files are public. Use fresh sessions or local demos with sample data, never personal records or private code. The workshop captures come from Godot's scripted playthrough; Daily Games uses a seeded puzzle. Finance Dashboard and Sehati use their actual interfaces with sample responses. Stock Recommendation shows the React research desk and source drawer with its synthetic test case. Sehati also shows its public landing page. Finance Bot shows sample output and a help excerpt.
 
-The camera uses the approved mockup’s pre-rendered WebP frames in `public/orbit` and a canvas, so the site needs no WebGL. Intro frames load only during playback. Own shows the previous console and Three.js rover edition. Public Sans and Instrument Sans are bundled locally under the SIL Open Font License.
+The camera uses the approved mockup’s pre-rendered WebP frames in `public/orbit` and a canvas, so the site needs no WebGL. Intro frames load only during playback. Own shows the Workbench with Sehati selected and the About panel on desktop and phone. Public Sans and Instrument Sans are bundled locally under the SIL Open Font License.
 
 ## Deploy
 
