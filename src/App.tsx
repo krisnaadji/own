@@ -99,6 +99,23 @@ export default function App() {
   const navigation = useRef<ReturnType<typeof enableSmoothScroll> | null>(null);
   const pendingJump = useRef(false);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const pointer = () => root.setAttribute('data-pointer', '');
+    const keyboard = (event: KeyboardEvent) => {
+      // Dismissing a pointer-opened dialog shouldn't draw a ring on its launcher.
+      if (['Tab', 'Enter', ' ', 'ArrowLeft', 'ArrowRight'].includes(event.key))
+        root.removeAttribute('data-pointer');
+    };
+    document.addEventListener('pointerdown', pointer, true);
+    document.addEventListener('keydown', keyboard, true);
+    return () => {
+      document.removeEventListener('pointerdown', pointer, true);
+      document.removeEventListener('keydown', keyboard, true);
+      root.removeAttribute('data-pointer');
+    };
+  }, []);
+
   useLayoutEffect(() => {
     dialogs.sync();
     window.addEventListener('popstate', dialogs.sync);
