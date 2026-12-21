@@ -18,6 +18,8 @@ npm run build  # production bundle in dist/
 npm start      # production preview at http://localhost:4173
 ```
 
+For the button position regression check, run `npm run dev` and open `/tests/project-actions.html` on the dev server. It switches through every project at four viewport sizes and checks that all three controls stay in place.
+
 ## Explore
 
 - The intro plays once per tab session. Replay cycles through Cold boot, Rover run and Disk drive. Skip with the button, a key or a scroll.

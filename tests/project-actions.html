@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Workbench project controls regression check</title>
+<pre>Checking project controls…</pre>
+<iframe title="Workbench"></iframe>
+<script type="module">
+  const result = document.querySelector('pre');
+  const frame = document.querySelector('iframe');
+  const tick = () => new Promise(requestAnimationFrame);
+  const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+  frame.src = '/#projects';
+  await loaded;
+  const doc = frame.contentDocument;
+  await tick();
+  await doc.fonts.ready;
+  const disks = doc.querySelectorAll('.disk');
+  const buttons = Array.from(doc.querySelectorAll('.actions button'));
+  if (disks.length < 2 || buttons.length !== 3) {
+    result.textContent = 'FAIL: missing controls';
+    throw Error(result.textContent);
+  }
+
+  result.textContent = '';
+  for (const [width, height] of [[1912, 948], [390, 844], [844, 390], [320, 568]]) {
+    frame.width = width;
+    frame.height = height;
+    await tick();
+    const positions = buttons.map(button => button.getBoundingClientRect());
+    for (const disk of disks) {
+      disk.click();
+      await tick();
+      const selected = doc.querySelector('h1')?.textContent === disk.title;
+      const stable = buttons.every((button, i) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return width && height && x === positions[i].x && y === positions[i].y;
+      });
+      if (!selected || !stable) {
+        result.textContent += `FAIL: ${width}×${height} – ${disk.title}\n`;
+        throw Error(result.textContent);
+      }
+    }
+    result.textContent += `PASS: ${width}×${height} – ${disks.length} projects\n`;
+  }
+</script>

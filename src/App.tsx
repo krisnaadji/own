@@ -214,14 +214,21 @@ export default function App() {
               </nav>
             </header>
             <div className="work" {...swipe}>
-              <div className="info" style={diskStyle(project) as CSSProperties}>
-                <div aria-live="polite" aria-atomic="true">
-                  <div className="kind">
-                    <i />
-                    {project.kind}
-                  </div>
-                  <h1>{project.title}</h1>
-                  <p>{project.description}</p>
+              <div className="info">
+                <div className="summaries" aria-live="polite" aria-atomic="true">
+                  {projects.map((item, i) => {
+                    const Title = i === index ? 'h1' : 'div';
+                    return (
+                      <div key={item.id} aria-hidden={i !== index} style={diskStyle(item) as CSSProperties}>
+                        <div className="kind">
+                          <i />
+                          {item.kind}
+                        </div>
+                        <Title className="project-title">{item.title}</Title>
+                        <p>{item.description}</p>
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="actions">
                   <button className="view" onClick={open}>
